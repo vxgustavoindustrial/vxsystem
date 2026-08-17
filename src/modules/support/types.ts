@@ -1,9 +1,11 @@
+export type SupportCategory = 'financeiro' | 'administrativo' | 'tecnico';
+
 export interface SupportTicket {
   id: string;
   client_id: string;
   subject: string;
   status: 'open' | 'in_progress' | 'resolved' | 'closed';
-  priority: 'low' | 'medium' | 'high';
+  category: SupportCategory;
   assigned_to: string | null;
   resolved_at: string | null;
   created_at: string;
@@ -23,10 +25,10 @@ export interface SupportMessage {
   attachment_url: string | null;
   read_at: string | null;
   created_at: string;
-  // join
+  // join (preenchido pelo RPC get_ticket_messages)
   sender_profile?: {
-    full_name: string;
+    full_name: string | null;
     avatar_url: string | null;
-    role: string;
+    role: string | null;
   };
 }

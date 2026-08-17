@@ -37,7 +37,7 @@ export interface SupportTicket {
   client_id: string;
   subject: string;
   status: 'open' | 'in_progress' | 'resolved' | 'closed';
-  priority: 'low' | 'medium' | 'high';
+  category: 'financeiro' | 'administrativo' | 'tecnico';
   assigned_to?: string;
   resolved_at?: string;
   created_at: string;

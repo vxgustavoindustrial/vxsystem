@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SupportService } from '../services/support.service';
-import type { SupportTicket } from '../types';
+import type { SupportTicket, SupportCategory } from '../types';
 import { useAuthStore } from '@/store/authStore';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MessageCircle, Search, Clock, Plus } from 'lucide-react';
@@ -58,6 +58,17 @@ export function SupportTicketList() {
     }
   };
 
+  const getCategoryBadge = (category: SupportCategory) => {
+    switch (category) {
+      case 'financeiro':
+        return <span className="px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Financeiro</span>;
+      case 'tecnico':
+        return <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">Técnico</span>;
+      default:
+        return <span className="px-2 py-0.5 rounded text-xs font-medium bg-zinc-500/10 text-zinc-400 border border-zinc-500/20">Administrativo</span>;
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -101,9 +112,7 @@ export function SupportTicketList() {
                 <div className="flex items-center gap-3 mb-1.5">
                   <span className="text-xs font-mono text-zinc-500">#{ticket.id.split('-')[0]}</span>
                   {getStatusBadge(ticket.status)}
-                  {ticket.priority === 'high' && (
-                    <span className="text-xs text-red-400 font-medium">Urgente</span>
-                  )}
+                  {getCategoryBadge(ticket.category)}
                 </div>
                 <h3 className="text-base font-medium text-zinc-100">{ticket.subject}</h3>
               </div>

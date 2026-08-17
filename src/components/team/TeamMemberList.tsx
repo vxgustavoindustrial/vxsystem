@@ -4,9 +4,10 @@ import { DataTable } from "@/components/tables/DataTable";
 import { type ColumnDef } from "@tanstack/react-table";
 import { MemberRoleSelector } from "./MemberRoleSelector";
 import { MemberEditModal } from "@/components/modals/MemberEditModal";
+import { MemberResetPasswordModal } from "@/components/modals/MemberResetPasswordModal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2, Loader2 } from "lucide-react";
+import { Pencil, Trash2, Loader2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 
 type TeamMember = {
@@ -24,6 +25,8 @@ export function TeamMemberList() {
   const [loading, setLoading] = useState(true);
   const [editMember, setEditMember] = useState<TeamMember | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [resetPwMember, setResetPwMember] = useState<TeamMember | null>(null);
+  const [resetPwModalOpen, setResetPwModalOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchMembers = useCallback(async () => {
@@ -134,6 +137,15 @@ export function TeamMemberList() {
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => { setResetPwMember(member); setResetPwModalOpen(true); }}
+                  title="Redefinir senha"
+                >
+                  <KeyRound className="h-4 w-4" />
+                </Button>
                 
             <Button
               variant="ghost"
@@ -163,6 +175,11 @@ export function TeamMemberList() {
         open={editModalOpen}
         onOpenChange={setEditModalOpen}
         onSuccess={fetchMembers}
+      />
+      <MemberResetPasswordModal
+        member={resetPwMember}
+        open={resetPwModalOpen}
+        onOpenChange={setResetPwModalOpen}
       />
     </div>
   );

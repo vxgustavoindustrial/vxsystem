@@ -47,7 +47,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <SidebarGroup label="Principal">
         <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/admin" onNavigate={onNavigate} />
-        {(isVxAdmin || isVxProgramador) && (
+        {isVxAdmin && (
           <SidebarItem icon={Users} label="Clientes" href="/admin/clients" onNavigate={onNavigate} />
         )}
         {isVxAdmin && (

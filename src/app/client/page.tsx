@@ -57,7 +57,7 @@ function StatCard({
 }
 
 export function ClientDashboard() {
-  const { clientId } = useAuth();
+  const { clientId, isProjetista } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -149,25 +149,27 @@ export function ClientDashboard() {
 
       <ClientProjectRoadmap clientId={clientId || ""} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Acoes Rapidas</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Button variant="outline" className="justify-start gap-2" asChild>
-            <a href="/client/onboarding">
-              <Rocket className="h-4 w-4" />
-              Ver Onboarding
-            </a>
-          </Button>
-          <Button variant="outline" className="justify-start gap-2" asChild>
-            <a href="/client/support">
-              <MessageSquare className="h-4 w-4" />
-              Abrir Suporte
-            </a>
-          </Button>
-        </CardContent>
-      </Card>
+      {!isProjetista && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Acoes Rapidas</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Button variant="outline" className="justify-start gap-2" asChild>
+              <a href="/client/onboarding">
+                <Rocket className="h-4 w-4" />
+                Ver Onboarding
+              </a>
+            </Button>
+            <Button variant="outline" className="justify-start gap-2" asChild>
+              <a href="/client/support">
+                <MessageSquare className="h-4 w-4" />
+                Abrir Suporte
+              </a>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

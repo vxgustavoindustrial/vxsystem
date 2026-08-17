@@ -81,7 +81,7 @@ export function ClientAccessPage() {
           <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><CreditCard className="h-5 w-5 text-primary" /> Plano contratado</CardTitle></CardHeader><CardContent className="space-y-3 text-sm">
             {subscription ? <><p className="text-xl font-bold">{subscription.plan_name}</p><p className="text-muted-foreground">{Number(subscription.monthly_amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mes</p><p>SAC: {subscription.support_level} - {subscription.platform_seats} licenca(s)</p></> : <p className="text-muted-foreground">Plano ainda nao disponibilizado.</p>}
           </CardContent></Card>
-          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ShieldCheck className="h-5 w-5 text-primary" /> Protecao</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><p>Seus arquivos ficam restritos ao seu projeto.</p><p className="text-muted-foreground">Downloads finais sao liberados somente apos a conclusao tecnica.</p>{clientRole !== 'financeiro' && <Button asChild className="mt-2 w-full"><Link to="/client/upload"><UploadCloud className="mr-2 h-4 w-4" /> Enviar projeto <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>}</CardContent></Card>
+          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><ShieldCheck className="h-5 w-5 text-primary" /> Protecao</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><p>Seus arquivos ficam restritos ao seu projeto.</p><p className="text-muted-foreground">Downloads finais sao liberados somente apos a conclusao tecnica.</p>{clientRole !== 'financeiro' && <Button asChild className="mt-2 w-full"><Link to="/client/onboarding"><UploadCloud className="mr-2 h-4 w-4" /> Enviar projeto <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>}</CardContent></Card>
         </div>
       )}
       <Card>
@@ -100,9 +100,27 @@ export function ClientAccessPage() {
 }
 
 function ProjectStage({ step }: { step: number }) {
-  const { clientId, isLoading } = useAuth();
+  const { clientId, isLoading, isProjetista } = useAuth();
   
   if (isLoading) return <LoadingSkeleton className="h-80 w-full" />;
+  
+  if (isProjetista && step >= 3) {
+    // Perfil projetista: Processamento, Biblioteca de Downloads e Instalacao
+    // sao bloqueados (o backend/RLS ja nega os dados). Navegacao volta para o onboarding.
+    return (
+      <div className="flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[400px] border border-dashed rounded-3xl bg-card mt-6 animate-in fade-in">
+        <ShieldCheck className="w-12 h-12 mb-4 text-amber-500" />
+        <h4 className="font-bold text-xl mb-2 text-foreground">Acesso Restrito</h4>
+        <p className="text-sm text-center max-w-md">
+          Seu perfil de projetista não possui acesso a esta área. Procure o administrador da VX
+          caso precise liberar esta etapa.
+        </p>
+        <Button asChild className="mt-4">
+          <Link to="/client/onboarding">Ir para o Onboarding</Link>
+        </Button>
+      </div>
+    );
+  }
   
   if (!clientId) {
     return (

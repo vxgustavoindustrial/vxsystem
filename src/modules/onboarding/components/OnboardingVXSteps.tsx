@@ -355,11 +355,11 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
       setLightingDetails('');
       setSelectedFiles([]);
 
-      // Recarregar dados e selecionar novo projeto
+      // Recarregar dados e mover para a esteira de processamento
       await loadData();
       
-      // Mover para aba de processamento
-      setActiveStep(3);
+      // Projetista nao enxerga a etapa de processamento (3): volta para o envio
+      setActiveStep(isProjetista ? 2 : 3);
     } catch (error: unknown) {
       console.error('Erro ao enviar projeto:', error instanceof Error ? error.message : error);
       toast.error('Ocorreu um erro ao enviar o projeto. Tente novamente.');
@@ -441,13 +441,24 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
   }
 
   // Abas
+  // Projetista: acesso restrito a Acesso (1) e Envio de Modelos (2).
+  // Processamento (3), Biblioteca de Downloads (4) e Instalacao (5)
+  // sao removidos visualmente E bloqueados por guarda (o backend/RLS
+  // ja nega os dados dessas etapas para o perfil).
   const stepsConfig = [
     { num: 1, label: 'Acesso', icon: Shield },
     { num: 2, label: 'Envio de Modelos', icon: UploadCloud },
     { num: 3, label: 'Esteira de Conversão', icon: Activity },
     { num: 4, label: 'Biblioteca de Downloads', icon: FileCheck },
-    ...(isProjetista ? [] : [{ num: 5, label: 'Configuração Óculos' as const, icon: Cpu }]),
-  ];
+    { num: 5, label: 'Configuração Óculos', icon: Cpu },
+  ].filter(step => !isProjetista || step.num <= 2);
+
+  // Guarda de navegacao: projetista nunca pode cair nas etapas 3-5
+  useEffect(() => {
+    if (isProjetista && activeStep > 2) {
+      setActiveStep(2);
+    }
+  }, [isProjetista, activeStep]);
 
   return (
     <div className="space-y-6">

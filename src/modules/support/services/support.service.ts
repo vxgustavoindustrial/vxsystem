@@ -1,41 +1,31 @@
 import { supabase } from '@/services/supabase';
-import type { SupportTicket, SupportTicketWithClient } from '../types';
+import type { SupportTicket, SupportTicketWithClient, SupportMessage, SupportCategory } from '../types';
+
+function toTicketWithClient(row: Record<string, unknown>): SupportTicketWithClient {
+  const { client_name, ...rest } = row;
+  return {
+    ...(rest as unknown as SupportTicket),
+    client: client_name ? { name: client_name as string } : null,
+  };
+}
 
 export const SupportService = {
   async getTickets(clientId?: string) {
-    let query = supabase
-      .from('support_tickets')
-      .select(`
-        *,
-        client:clients (
-          name
-        )
-      `)
-      .order('created_at', { ascending: false });
-
     if (clientId) {
-      query = query.eq('client_id', clientId);
+      // Rota cliente: SECURITY DEFINER com validacao de propriedade no SQL
+      const { data, error } = await supabase.rpc('get_my_support_tickets');
+      if (error) throw error;
+      return (data || []).map(toTicketWithClient) as SupportTicketWithClient[];
     }
 
-    const { data, error } = await query;
-
+    // Rota equipe: roteamento por categoria (vx_role) + mais recente primeiro
+    const { data, error } = await supabase.rpc('get_team_support_tickets');
     if (error) throw error;
-    return (data || []) as SupportTicketWithClient[];
+    return (data || []).map(toTicketWithClient) as SupportTicketWithClient[];
   },
 
   async getAllTickets() {
-    const { data, error } = await supabase
-      .from('support_tickets')
-      .select(`
-        *,
-        client:clients (
-          name
-        )
-      `)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return data;
+    return this.getTickets();
   },
 
   async updateTicketStatus(ticketId: string, status: SupportTicket['status']) {
@@ -48,24 +38,19 @@ export const SupportService = {
   },
 
   async getTicket(ticketId: string) {
-    const { data, error } = await supabase
-      .from('support_tickets')
-      .select('*, client:clients ( name )')
-      .eq('id', ticketId)
-      .single();
-
+    const { data, error } = await supabase.rpc('get_support_ticket', { p_ticket_id: ticketId });
     if (error) throw error;
-    return data as SupportTicketWithClient;
+    return toTicketWithClient(data);
   },
 
-  async createTicket(clientId: string, subject: string, description: string, priority: 'low' | 'medium' | 'high') {
-    // 1. Cria o ticket
+  async createTicket(clientId: string, subject: string, description: string, category: SupportCategory) {
+    // 1. Cria o ticket (categoria escolhida pelo cliente; roteamento e feito no backend)
     const { data: ticket, error: ticketError } = await supabase
       .from('support_tickets')
       .insert({
         client_id: clientId,
         subject,
-        priority,
+        category,
         status: 'open',
       })
       .select()
@@ -76,35 +61,35 @@ export const SupportService = {
     // 2. Insere a primeira mensagem
     const { data: user } = await supabase.auth.getUser();
     if (user.user) {
-        await supabase
-          .from('support_messages')
-          .insert({
-            client_id: clientId,
-            ticket_id: ticket.id,
-            sender_id: user.user.id,
-            message: description,
-          });
+      await supabase
+        .from('support_messages')
+        .insert({
+          client_id: clientId,
+          ticket_id: ticket.id,
+          sender_id: user.user.id,
+          message: description,
+        });
     }
 
     return ticket as SupportTicket;
   },
 
   async getMessages(ticketId: string) {
-    const { data, error } = await supabase
-      .from('support_messages')
-      .select(`
-        *,
-        sender_profile:profiles!sender_id (
-          full_name,
-          avatar_url,
-          role
-        )
-      `)
-      .eq('ticket_id', ticketId)
-      .order('created_at', { ascending: true });
-
+    // RPC com validacao de propriedade (cliente/equipe) e join seguro ao profiles
+    const { data, error } = await supabase.rpc('get_ticket_messages', { p_ticket_id: ticketId });
     if (error) throw error;
-    return data;
+
+    return (data || []).map((row: Record<string, unknown>) => {
+      const { sender_name, sender_role, sender_avatar, ...rest } = row;
+      return {
+        ...(rest as unknown as SupportMessage),
+        sender_profile: {
+          full_name: (sender_name as string) || null,
+          avatar_url: (sender_avatar as string) || null,
+          role: (sender_role as string) || null,
+        },
+      };
+    }) as SupportMessage[];
   },
 
   async sendMessage(clientId: string, ticketId: string, message: string, attachmentUrl?: string) {
@@ -120,19 +105,11 @@ export const SupportService = {
         message,
         attachment_url: attachmentUrl || null,
       })
-      .select(`
-        *,
-        sender_profile:profiles!sender_id (
-          full_name,
-          avatar_url,
-          role
-        )
-      `)
+      .select()
       .single();
 
     if (error) throw error;
 
-    // O trigger banco de dados pode atualizar a tabela ticket updated_at
     return data;
   },
 

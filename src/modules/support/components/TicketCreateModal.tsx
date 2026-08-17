@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SupportService } from '../services/support.service';
+import type { SupportCategory } from '../types';
 import { useAuthStore } from '@/store/authStore';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -33,7 +34,7 @@ export function TicketCreateModal({ isOpen, onClose, onSuccess }: TicketCreateMo
   const { clientId } = useAuthStore();
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('low');
+  const [category, setCategory] = useState<SupportCategory>('administrativo');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,11 +48,11 @@ export function TicketCreateModal({ isOpen, onClose, onSuccess }: TicketCreateMo
 
     setIsSubmitting(true);
     try {
-      await SupportService.createTicket(clientId, subject, description, priority);
+      await SupportService.createTicket(clientId, subject, description, category);
       toast.success('Chamado de suporte aberto com sucesso!');
       setSubject('');
       setDescription('');
-      setPriority('low');
+      setCategory('administrativo');
       onSuccess();
       onClose();
     } catch (error) {
@@ -86,15 +87,15 @@ export function TicketCreateModal({ isOpen, onClose, onSuccess }: TicketCreateMo
           </div>
 
           <div className="space-y-2">
-             <Label htmlFor="priority" className="text-zinc-300">Prioridade</Label>
-             <Select value={priority} onValueChange={(val: 'low' | 'medium' | 'high') => setPriority(val)}>
+             <Label htmlFor="category" className="text-zinc-300">Categoria</Label>
+             <Select value={category} onValueChange={(val: SupportCategory) => setCategory(val)}>
                <SelectTrigger className="bg-zinc-950 border-zinc-800 text-white focus:ring-blue-500">
-                  <SelectValue placeholder="Selecione a prioridade..." />
+                  <SelectValue placeholder="Selecione a categoria..." />
                </SelectTrigger>
                <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
-                 <SelectItem value="low">Baixa — Dúvida geral, sem urgência</SelectItem>
-                 <SelectItem value="medium">Média — Problema não impeditivo</SelectItem>
-                 <SelectItem value="high">Alta — Urgência impeditiva</SelectItem>
+                 <SelectItem value="financeiro">Financeiro — Boletos, cobranças e mensalidades</SelectItem>
+                 <SelectItem value="administrativo">Administrativo — Contratos, acessos e dúvidas gerais</SelectItem>
+                 <SelectItem value="tecnico">Técnico — Sistemas, softwares e projetos</SelectItem>
                </SelectContent>
              </Select>
           </div>
