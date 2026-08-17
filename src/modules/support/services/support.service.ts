@@ -40,7 +40,10 @@ export const SupportService = {
   async getTicket(ticketId: string) {
     const { data, error } = await supabase.rpc('get_support_ticket', { p_ticket_id: ticketId });
     if (error) throw error;
-    return toTicketWithClient(data);
+    // RPC retorna table(...): PostgREST devolve array mesmo com 1 linha
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) throw new Error('Ticket não encontrado.');
+    return toTicketWithClient(row as Record<string, unknown>);
   },
 
   async createTicket(clientId: string, subject: string, description: string, category: SupportCategory) {

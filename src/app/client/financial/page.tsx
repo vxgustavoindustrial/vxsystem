@@ -87,7 +87,9 @@ export function ClientFinancialPage() {
         count_open: open.length,
       });
     } else {
-      const row = summaryResult.data as unknown as InvoiceSummary | null;
+      // RPC retorna table(...): PostgREST devolve array mesmo com 1 linha
+      const raw = summaryResult.data;
+      const row = (Array.isArray(raw) ? raw[0] : raw) as InvoiceSummary | null;
       setSummary(row || { total_paid: 0, total_open: 0, count_paid: 0, count_open: 0 });
     }
 
