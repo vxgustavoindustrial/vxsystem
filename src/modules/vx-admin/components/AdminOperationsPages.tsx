@@ -398,11 +398,47 @@ export function AdminProjectOperationsPage({ view }: { view: "uploads" | "proces
       toast.success("Entrega publicada na biblioteca do cliente.");
       setResultFile(null);
       void load();
+
+      if (canPublishApk) {
+        void syncWithGoogleDrive(selected.client_id, selected.id, fileUrl, accessToken);
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao publicar entrega.");
     } finally {
       setSaving(false);
       setUploadProgress(null);
+    }
+  };
+
+  // Sincroniza o APK publicado com a biblioteca do cliente no Google Drive.
+  // Nao bloqueia a publicacao: falha aqui e apenas reportada.
+  const syncWithGoogleDrive = async (clientId: string, projectId: string, fileUrl: string, accessToken: string) => {
+    try {
+      const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/drive-manager`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ action: "publish-apk", clientId, projectId, apkUrl: fileUrl }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.error || "Falha na sincronizacao com o Google Drive.");
+      }
+
+      const data = await res.json();
+      if (data.driveFileId) {
+        await supabase.from("vx_project_files").update({ drive_file_id: data.driveFileId }).eq("file_url", fileUrl);
+      }
+      if (data.movedToBackup?.length) {
+        toast.info(`${data.movedToBackup.length} entrega(s) anterior(es) movida(s) para backup no Google Drive.`);
+      }
+      toast.success("APK sincronizado na biblioteca do Google Drive.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Nao foi possivel sincronizar com o Google Drive.");
     }
   };
 

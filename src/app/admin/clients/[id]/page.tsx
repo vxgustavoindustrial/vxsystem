@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ClientEditModal } from "@/components/modals/ClientEditModal";
 import { ClientAccessTab } from "@/components/team/ClientAccessTab";
+import { ClientInvoicesTab } from "@/components/cards/ClientInvoicesTab";
 import type { ClientWithProfile } from "@/types/client.types";
 
 type AssignedProfile = {
@@ -161,6 +162,10 @@ export function AdminClientDetailPage() {
             <UserCog className="mr-2 h-4 w-4" />
             Acessos
           </TabsTrigger>
+          <TabsTrigger value="invoices">
+            <ReceiptText className="mr-2 h-4 w-4" />
+            Mensalidades
+          </TabsTrigger>
           <TabsTrigger value="acquisition">
             <ReceiptText className="mr-2 h-4 w-4" />
             Aquisição
@@ -213,6 +218,10 @@ export function AdminClientDetailPage() {
 
         <TabsContent value="access" className="pt-4">
           <ClientAccessTab clientId={id || ""} />
+        </TabsContent>
+
+        <TabsContent value="invoices" className="space-y-4 pt-4">
+          <ClientInvoicesTab clientId={id || ""} />
         </TabsContent>
 
         <TabsContent value="acquisition" className="space-y-4 pt-4">
