@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { Loader2 } from 'lucide-react';
-import { useAuthStore } from '../../../store/authStore';
+import { useAuth } from '../../../hooks/useAuth';
 import { supabase } from '../../../services/supabase';
 import { OnboardingVXSteps } from '../../../modules/onboarding/components/OnboardingVXSteps';
 import { CompletionScreen } from '../../../modules/onboarding/components/CompletionScreen';
@@ -12,7 +12,7 @@ import { NotificationService } from '../../../services/notification.service';
 // View unica: Timeline (roadmap). As views Kanban/Lista foram removidas;
 // rotas antigas com ?view=kanban|list continuam renderizando a Timeline sem erro.
 export function ClientOnboardingPage() {
-  const { clientId } = useAuthStore();
+  const { clientId } = useAuth();
   const [client, setClient] = useState<Client | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 

@@ -143,7 +143,8 @@ async function createProjectDownloadUrl(fileUrlOrPath: string) {
 
 export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXStepsProps) {
   const { isFinanceiro, isProjetista } = useAuth();
-  const [activeStep, setActiveStep] = useState<number>(initialStep);
+  const safeInitialStep = isProjetista ? Math.min(initialStep, 2) : initialStep;
+  const [activeStep, setActiveStep] = useState<number>(safeInitialStep);
   const [projects, setProjects] = useState<VXProject[]>([]);
   const [selectedProject, setSelectedProject] = useState<VXProject | null>(null);
   const [projectFiles, setProjectFiles] = useState<VXProjectFile[]>([]);
@@ -164,7 +165,10 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
   // Load initial data
   const loadData = useCallback(async () => {
-    if (!clientId) return;
+    if (!clientId) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       // 1. Fetch projects
@@ -205,7 +209,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
   // Fetch files when selected project changes
   useEffect(() => {
     if (!selectedProject) {
-      setProjectFiles([]);
+      setProjectFiles(prev => prev.length > 0 ? [] : prev);
       return;
     }
 
@@ -452,13 +456,6 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
     { num: 4, label: 'Biblioteca de Downloads', icon: FileCheck },
     { num: 5, label: 'Configuração Óculos', icon: Cpu },
   ].filter(step => !isProjetista || step.num <= 2);
-
-  // Guarda de navegacao: projetista nunca pode cair nas etapas 3-5
-  useEffect(() => {
-    if (isProjetista && activeStep > 2) {
-      setActiveStep(2);
-    }
-  }, [isProjetista, activeStep]);
 
   return (
     <div className="space-y-6">
