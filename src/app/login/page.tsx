@@ -37,11 +37,6 @@ export function LoginPage() {
         lockKeys.forEach(key => localStorage.removeItem(key));
       }
       
-      // Forçar limpeza de tema se existir (evita conflito de cor invisível)
-      if (localStorage.getItem('theme')) {
-        localStorage.removeItem('theme');
-        document.documentElement.classList.remove('dark');
-      }
     } catch (e) {
       console.error('[Login] Falha ao limpar locks:', e);
     }
@@ -168,8 +163,8 @@ export function LoginPage() {
     <div className="space-y-6">
       {/* Logo / Branding */}
       <div className="text-center space-y-4">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 mx-auto">
-          <span className="text-2xl font-black bg-gradient-to-br from-primary to-amber-500 bg-clip-text text-transparent">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-lg bg-secondary border mx-auto">
+          <span className="text-2xl font-black text-foreground">
             VX
           </span>
         </div>
@@ -192,7 +187,7 @@ export function LoginPage() {
             id="email" 
             type="email" 
             placeholder="seu@email.com" 
-            className="h-11 rounded-xl bg-muted/50 border-border/80 focus-visible:ring-primary/40"
+            className="h-11 rounded-md bg-secondary border-border focus-visible:ring-primary"
             {...register('email')} 
           />
           {errors.email && <p className="text-xs text-destructive font-medium">{errors.email.message}</p>}
@@ -207,7 +202,7 @@ export function LoginPage() {
               id="password" 
               type={showPassword ? 'text' : 'password'}
               placeholder="••••••••"
-              className="h-11 rounded-xl bg-muted/50 border-border/80 focus-visible:ring-primary/40 pr-10"
+              className="h-11 rounded-md bg-secondary border-border focus-visible:ring-primary pr-10"
               {...register('password')} 
             />
             <button
@@ -223,7 +218,7 @@ export function LoginPage() {
         </div>
         
         <Button 
-          className="w-full h-11 rounded-xl font-bold text-sm shadow-lg shadow-primary/20 hover:shadow-primary/30 hover:scale-[1.01] transition-all duration-200" 
+          className="w-full h-11 rounded-md font-semibold text-sm transition-colors"
           type="submit" 
           disabled={loading}
         >

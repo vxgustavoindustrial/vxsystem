@@ -189,7 +189,7 @@ export function ClientInvoicesTab({ clientId }: { clientId: string }) {
       </div>
 
       {invoices.length === 0 ? (
-        <div className="flex flex-col items-center justify-center border-2 border-dashed rounded-3xl p-12 text-center bg-muted/20">
+        <div className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-12 text-center bg-muted/20">
           <FileText className="h-10 w-10 text-muted-foreground mb-4 opacity-30" />
           <h3 className="text-lg font-bold">Nenhuma fatura para este cliente</h3>
           <p className="text-muted-foreground max-w-sm mt-2">
@@ -204,7 +204,7 @@ export function ClientInvoicesTab({ clientId }: { clientId: string }) {
             {openInvoices.length > 0 ? (
               <div className="grid gap-3">{openInvoices.map(renderInvoiceRow)}</div>
             ) : (
-              <p className="text-sm text-muted-foreground rounded-xl border border-dashed p-6 text-center">
+              <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-6 text-center">
                 Nenhum boleto em aberto. Cliente em dia!
               </p>
             )}
@@ -216,7 +216,7 @@ export function ClientInvoicesTab({ clientId }: { clientId: string }) {
             {paidInvoices.length > 0 ? (
               <div className="grid gap-3">{paidInvoices.map(renderInvoiceRow)}</div>
             ) : (
-              <p className="text-sm text-muted-foreground rounded-xl border border-dashed p-6 text-center">
+              <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-6 text-center">
                 Nenhuma mensalidade paga registrada ainda.
               </p>
             )}

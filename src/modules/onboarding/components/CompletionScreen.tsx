@@ -14,7 +14,7 @@ export function CompletionScreen({ clientName }: CompletionScreenProps) {
     <div className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-12 text-center">
       <div className="relative mb-6">
         <div className="absolute inset-0 rounded-full bg-blue-500/20 blur-3xl scale-150 animate-pulse" />
-        <div className="relative z-10 flex h-24 w-24 -rotate-6 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-2xl shadow-blue-500/30 transition-all hover:rotate-0">
+        <div className="relative z-10 flex h-24 w-24 -rotate-6 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-blue-500/30 transition-all hover:rotate-0">
           <PartyPopper className="h-12 w-12 text-white" />
         </div>
       </div>

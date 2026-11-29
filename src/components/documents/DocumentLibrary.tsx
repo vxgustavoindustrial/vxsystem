@@ -168,7 +168,7 @@ export function DocumentLibrary({ clientIdFilter }: { clientIdFilter?: string })
   ];
 
   return (
-    <div className="bg-card rounded-lg border border-border shadow-sm">
+    <div className="bg-card rounded-lg border border-border">
       {loading ? (
         <div className="p-8 text-center text-muted-foreground">Buscando repositório...</div>
       ) : (

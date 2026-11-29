@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowRight, Bell, MessageSquare, Rocket } from "lucide-react";
 
 import { supabase } from "@/services/supabase";
 import { useAuth } from "@/hooks/useAuth";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { DashboardHero, DashboardAction } from "@/components/ui/DashboardHero";
 import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+
+
 import { ClientProjectRoadmap } from "@/components/cards/ClientProjectRoadmap";
 import { toast } from "sonner";
 
@@ -34,30 +34,23 @@ function StatCard({
   href?: string;
   description?: string;
 }) {
-  const navigate = useNavigate();
-
-  return (
-    <Card
-      className={`group relative overflow-hidden transition-all duration-200 ${href ? "cursor-pointer hover:shadow-md hover:-translate-y-0.5" : ""}`}
-      onClick={() => href && navigate(href)}
-    >
-      <CardContent className="flex items-center gap-4 p-5">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Icon className="h-6 w-6" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm text-muted-foreground truncate">{title}</p>
-          <p className="text-2xl font-bold tracking-tight">{value}</p>
-          {description && <p className="text-[10px] text-muted-foreground mt-1">{description}</p>}
-        </div>
-        {href && <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />}
-      </CardContent>
-    </Card>
+  const content = (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <p className="vx-kpi-label">{title}</p>
+        <span className="vx-kpi-icon"><Icon className="h-3.5 w-3.5" /></span>
+      </div>
+      <div>
+        <p className="text-[26px] font-bold leading-tight tracking-tight tabular-nums">{value}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+      </div>
+      {href && <ArrowRight className="absolute bottom-4 right-4 h-3.5 w-3.5 text-muted-foreground"/>}
+    </>
   );
+  return href ? <Link to={href} className="vx-kpi transition-colors hover:border-primary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{content}</Link> : <div className="vx-kpi">{content}</div>;
 }
-
 export function ClientDashboard() {
-  const { clientId, isProjetista } = useAuth();
+  const { clientId, isProjetista, profile } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -99,7 +92,7 @@ export function ClientDashboard() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Dashboard" description="Visao geral do seu projeto na VX." />
+        <DashboardHero label="Cliente" title={profile?.full_name || "Dashboard"} description="Visão geral do seu projeto na VX." />
         <LoadingSkeleton type="card" rows={1} cols={4} />
         <LoadingSkeleton type="card" rows={1} cols={3} />
       </div>
@@ -117,13 +110,10 @@ export function ClientDashboard() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <PageHeader
-        title="Dashboard"
-        description="Visao geral do seu projeto, suas etapas e seus proximos passos."
-      />
+    <div className="space-y-6 animate-in fade-in duration-200">
+      <DashboardHero label="Cliente" title={profile?.full_name || "Dashboard"} description="Gerencie seus projetos, etapas e próximos passos." />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           title="Projetos em Andamento"
           value={stats.active_projects}
@@ -139,36 +129,21 @@ export function ClientDashboard() {
           description="Suporte em andamento"
         />
         <StatCard
-          title="Notificacoes nao lidas"
+          title="Notificações não lidas"
           value={stats.unread_notifications}
           icon={Bell}
           href="/client/support"
-          description="Atualizacoes do sistema"
+          description="Atualizações do sistema"
         />
       </div>
 
       <ClientProjectRoadmap clientId={clientId || ""} />
 
       {!isProjetista && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Acoes Rapidas</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Button variant="outline" className="justify-start gap-2" asChild>
-              <a href="/client/onboarding">
-                <Rocket className="h-4 w-4" />
-                Ver Onboarding
-              </a>
-            </Button>
-            <Button variant="outline" className="justify-start gap-2" asChild>
-              <a href="/client/support">
-                <MessageSquare className="h-4 w-4" />
-                Abrir Suporte
-              </a>
-            </Button>
-          </CardContent>
-        </Card>
+        <section className="grid gap-3 sm:grid-cols-2" aria-label="Ações rápidas">
+          <DashboardAction title="Jornada VX" description="Acompanhe as etapas do seu projeto." icon={Rocket} href="/client/onboarding" />
+          <DashboardAction title="SAC" description="Abra e acompanhe chamados." icon={MessageSquare} href="/client/support" />
+        </section>
       )}
     </div>
   );

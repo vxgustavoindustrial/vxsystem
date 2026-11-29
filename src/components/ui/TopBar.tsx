@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, Fragment } from "react";
+import { useState, useEffect, Fragment } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useSidebarStore } from "../../store/sidebarStore";
@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./select";
-import { ThemeToggle } from "./ThemeToggle";
+
 
 export function TopBar() {
   const { toggle } = useSidebarStore();
@@ -94,8 +94,8 @@ export function TopBar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 border-border">
-      <div className="flex items-center gap-4">
+    <header className="relative z-40 flex h-11 shrink-0 items-center justify-between gap-2 border-b bg-card px-4 md:px-[30px]">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           onClick={toggle}
           className="text-muted-foreground hover:text-foreground md:hidden"
@@ -104,7 +104,7 @@ export function TopBar() {
           <Menu className="h-6 w-6" />
         </button>
 
-        <nav className="hidden md:flex items-center space-x-1 text-sm font-medium text-muted-foreground">
+        <nav className="hidden min-w-0 md:flex items-center space-x-1 text-xs font-medium text-muted-foreground">
           {pathNames.map((value, index) => {
             const isLast = index === pathNames.length - 1;
             const title = breadcrumbMap[value] || value;
@@ -131,7 +131,7 @@ export function TopBar() {
         </nav>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4">
+      <div className="flex shrink-0 items-center gap-2">
         {role === "admin" && (
           <div className="hidden sm:block w-48">
             <Select value={activeClient} onValueChange={setActiveClient}>
@@ -151,12 +151,12 @@ export function TopBar() {
         )}
 
         {role === "client" && (
-          <div className="hidden sm:block text-sm font-medium text-foreground mr-2">
+          <div className="hidden max-w-[160px] truncate lg:block text-xs font-medium text-foreground mr-2">
             {profile?.full_name || "Conta Cliente"}
           </div>
         )}
         
-        <ThemeToggle />
+
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

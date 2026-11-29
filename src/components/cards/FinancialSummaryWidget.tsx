@@ -80,7 +80,7 @@ export function FinancialSummaryWidget() {
   };
 
   if (loading) {
-    return <div className="h-32 w-full animate-pulse bg-muted rounded-xl" />;
+    return <div className="h-32 w-full animate-pulse bg-muted rounded-lg" />;
   }
 
   return (

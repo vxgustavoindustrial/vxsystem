@@ -143,7 +143,7 @@ export function TicketChatView({ ticketId, onBack }: TicketChatViewProps) {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-140px)] max-w-5xl mx-auto border border-zinc-800 rounded-xl overflow-hidden bg-zinc-950">
+    <div className="flex flex-col h-[calc(100vh-140px)] max-w-5xl mx-auto border border-zinc-800 rounded-lg overflow-hidden bg-zinc-950">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-zinc-800 bg-zinc-900 shrink-0">
         <div className="flex items-center gap-4">

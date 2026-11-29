@@ -112,13 +112,13 @@ function uploadFileToSignedUrl(uploadUrl: string, file: File, onProgress: (progr
 function Shell({ title, description, icon: Icon, children }: { title: string; description: string; icon: React.ElementType; children: ReactNode }) {
   return (
     <div className="space-y-6">
-      <header className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-6 sm:flex-row">
+      <header className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-card p-6 sm:flex-row">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Pos-venda VX</p>
           <h1 className="mt-2 text-3xl font-bold">{title}</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</p>
         </div>
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Icon className="h-7 w-7" /></div>
+        <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-7 w-7" /></div>
       </header>
       {children}
     </div>
@@ -161,7 +161,7 @@ export function AdminClientAccessPage() {
             </div>
             {selected && <div className="text-sm text-muted-foreground">{selected.email || "Sem e-mail cadastrado"} - {selected.status || "ativo"}</div>}
           </div>
-          {selectedId ? <ClientAccessTab clientId={selectedId} /> : <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">Cadastre um cliente para liberar acessos.</p>}
+          {selectedId ? <ClientAccessTab clientId={selectedId} /> : <p className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">Cadastre um cliente para liberar acessos.</p>}
         </CardContent>
       </Card>
     </Shell>
@@ -494,12 +494,12 @@ export function AdminProjectOperationsPage({ view }: { view: "uploads" | "proces
               {view === "processing" && (
                 isVxAdmin
                   ? <ProcessingEditor key={`${selected.id}-${selected.updated_at || selected.status}`} selected={selected} saving={saving} onSave={updateProject} />
-                  : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Apenas administradores podem alterar o processamento.</p>
+                  : <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Apenas administradores podem alterar o processamento.</p>
               )}
               {view === "library" && (
                 <div className="space-y-6">
                   <Files files={(selected.vx_project_files || []).filter((file) => file.is_result)} allowDownload />
-                  <form className="space-y-4 rounded-xl border border-border bg-muted/20 p-5" onSubmit={publishResult}>
+                  <form className="space-y-4 rounded-lg border border-border bg-muted/20 p-5" onSubmit={publishResult}>
                     <h3 className="font-semibold">Publicar nova entrega</h3>
                     <p className="text-sm text-muted-foreground">Ao publicar, o projeto passa para finalizado e o cliente recebe acesso ao arquivo na propria biblioteca.</p>
                     <Input type="file" accept={canPublishApk ? ".apk" : ".step,.pdf,.jpg,.jpeg,.png"} onChange={(event) => setResultFile(event.target.files?.[0] || null)} />
@@ -518,7 +518,7 @@ export function AdminProjectOperationsPage({ view }: { view: "uploads" | "proces
 }
 
 function Info({ title, value }: { title: string; value: string | null }) {
-  return <div className="rounded-xl bg-muted/40 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p><p className="mt-2 text-sm">{value || "Nao informado"}</p></div>;
+  return <div className="rounded-lg bg-muted/40 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p><p className="mt-2 text-sm">{value || "Nao informado"}</p></div>;
 }
 
 function Files({ files, allowDownload = false }: { files: ProjectFile[]; allowDownload?: boolean }) {
@@ -601,8 +601,8 @@ export function AdminInstallationPage() {
           </form>
         </CardContent></Card>
         <Card><CardHeader><CardTitle className="text-lg">Materiais publicados</CardTitle></CardHeader><CardContent className="space-y-3">
-          {items.length === 0 ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum instalador publicado.</p> : items.map((software) => (
-            <article key={software.id} className="rounded-xl border border-border p-4">
+          {items.length === 0 ? <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum instalador publicado.</p> : items.map((software) => (
+            <article key={software.id} className="rounded-lg border border-border p-4">
               <div className="flex items-center justify-between gap-3"><div><p className="font-semibold">{software.title}</p><p className="text-sm text-muted-foreground">{software.version || "Versao atual"}</p></div><Users className="h-5 w-5 text-primary" /></div>
               <p className="my-3 text-sm">{software.description}</p>
               <div className="flex gap-4 text-sm"><a href={software.file_url} target="_blank" rel="noreferrer" className="text-primary hover:underline">Instalador</a>{software.tutorial_url && <a href={software.tutorial_url} target="_blank" rel="noreferrer" className="text-primary hover:underline">Tutorial</a>}</div>

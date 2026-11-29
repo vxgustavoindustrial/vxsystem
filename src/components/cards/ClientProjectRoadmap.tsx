@@ -67,7 +67,7 @@ export function ClientProjectRoadmap({ clientId }: ClientProjectRoadmapProps) {
 
   if (isLoading) {
     return (
-      <Card className="border-border shadow-sm bg-card">
+      <Card className="border-border bg-card">
         <CardContent className="p-6">
            <div className="h-2 w-full bg-muted animate-pulse rounded-full" />
         </CardContent>
@@ -76,7 +76,7 @@ export function ClientProjectRoadmap({ clientId }: ClientProjectRoadmapProps) {
   }
 
   return (
-    <Card className="overflow-hidden border-border shadow-sm transition-all hover:shadow-md">
+    <Card className="overflow-hidden border-border">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center justify-between">
           <span className="flex items-center gap-2">
@@ -88,7 +88,7 @@ export function ClientProjectRoadmap({ clientId }: ClientProjectRoadmapProps) {
       </CardHeader>
       <CardContent className="pb-6">
         <div className="space-y-4">
-          <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
             <div 
               className={cn(
                 "h-full rounded-full transition-all duration-1000 ease-out bg-primary relative",
@@ -96,7 +96,7 @@ export function ClientProjectRoadmap({ clientId }: ClientProjectRoadmapProps) {
               )}
               style={{ width: `${globalProgress}%` }}
             >
-              <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-transparent animate-pulse" />
+
             </div>
           </div>
           

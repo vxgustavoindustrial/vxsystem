@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { supabase } from "@/services/supabase";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
@@ -191,7 +191,7 @@ export function ClientFinancialPage() {
             {invoice.status !== 'paid' && invoice.status !== 'payment_reported' && (
               <Button 
                 variant="default" 
-                className="shadow-md bg-emerald-600 hover:bg-emerald-700 text-white" 
+                className="bg-emerald-600 hover:bg-emerald-700 text-white"
                 onClick={() => reportPayment(invoice.id)}
                 disabled={submitting}
               >
@@ -304,7 +304,7 @@ export function ClientFinancialPage() {
                 {openInvoices.map(renderInvoiceCard)}
               </div>
             ) : (
-              <div className="flex items-center justify-center border-2 border-dashed rounded-3xl p-8 text-center bg-muted/20">
+              <div className="flex items-center justify-center border-2 border-dashed rounded-lg p-8 text-center bg-muted/20">
                 <CheckCircle2 className="h-8 w-8 text-emerald-500 mr-3" />
                 <p className="text-sm text-muted-foreground">
                   Nenhum boleto em aberto. Você está em dia!
@@ -326,7 +326,7 @@ export function ClientFinancialPage() {
                 {paidInvoices.map(renderInvoiceCard)}
               </div>
             ) : (
-              <div className="flex items-center justify-center border-2 border-dashed rounded-3xl p-8 text-center bg-muted/20">
+              <div className="flex items-center justify-center border-2 border-dashed rounded-lg p-8 text-center bg-muted/20">
                 <Clock className="h-8 w-8 text-muted-foreground mr-3" />
                 <p className="text-sm text-muted-foreground">
                   Nenhuma mensalidade paga registrada ainda.
@@ -336,7 +336,7 @@ export function ClientFinancialPage() {
           </div>
         </>
       ) : (
-        <div className="flex flex-col items-center justify-center border-2 border-dashed rounded-3xl p-12 text-center bg-muted/20">
+        <div className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-12 text-center bg-muted/20">
           <FileText className="h-12 w-12 text-muted-foreground mb-4 opacity-30" />
           <h3 className="text-xl font-bold">Nenhuma fatura encontrada</h3>
           <p className="text-muted-foreground max-w-sm mt-2">

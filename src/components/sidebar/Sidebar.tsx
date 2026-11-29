@@ -4,171 +4,87 @@ import { useSidebarStore } from "../../store/sidebarStore";
 import { useAuth } from "../../hooks/useAuth";
 import { SidebarGroup } from "./SidebarGroup";
 import { SidebarItem } from "./SidebarItem";
-import { cn } from "../../lib/utils";
-import {
-  LayoutDashboard, CreditCard, Upload, Cpu, Library,
-  Glasses, Headphones, LogOut, Hexagon, Users,
-  Milestone, FolderOpen
-} from "lucide-react";
+import { LayoutDashboard, CreditCard, Upload, Cpu, Library, Glasses, Headphones, LogOut, Users, Milestone, FolderOpen } from "lucide-react";
 import { supabase } from "../../services/supabase";
 import { useAuthStore } from "../../store/authStore";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "../ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../ui/sheet";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { role, isVxAdmin, isVxProgramador, isVxFinanceiro, isProjetista } = useAuth();
   const { profile } = useAuthStore();
-  const { isMobile } = useSidebarStore();
   const navigate = useNavigate();
+  const agency = role === "admin" || role === "member";
+  const roleLabel = agency ? (isVxProgramador ? "Programador" : isVxFinanceiro ? "Financeiro VX" : "Administrador") : "Cliente";
 
   const handleLogout = async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      console.error('Erro ao fazer logout:', e);
-    } finally {
-      useAuthStore.getState().clear();
-      navigate("/login", { replace: true });
-    }
+    try { await supabase.auth.signOut(); }
+    catch (e) { console.error("Erro ao fazer logout:", e); }
+    finally { useAuthStore.getState().clear(); navigate("/login", { replace: true }); }
   };
 
-  // on desktop, visually hide labels unless hovered, but on mobile always show labels inside the Sheet
-  const textClasses = isMobile ? "block" : "hidden group-hover:block transition-all duration-200";
-
-
-  const showFinancial = isVxFinanceiro;
-  const showOperations = isVxProgramador;
-
-  const adminItems = (
-    <>
-      <SidebarGroup label="Principal">
-        <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/admin" onNavigate={onNavigate} />
-        {isVxAdmin && (
-          <SidebarItem icon={Users} label="Clientes" href="/admin/clients" onNavigate={onNavigate} />
-        )}
-        {isVxAdmin && (
-          <SidebarItem icon={Users} label="Equipe" href="/admin/team" onNavigate={onNavigate} />
-        )}
-      </SidebarGroup>
-      {showFinancial && (
-        <SidebarGroup label="Financeiro">
-          <SidebarItem icon={CreditCard} label="Financeiro" href="/admin/financeiro" onNavigate={onNavigate} />
+  return <>
+    <header className="shrink-0 border-b px-3.5 pb-4 pt-5">
+      <div className="text-sm font-bold leading-tight tracking-tight">VX Industrial</div>
+      <div className="mb-3 mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">{roleLabel}</div>
+      <ThemeToggle />
+    </header>
+    <nav aria-label="Navegação principal" className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-3">
+      {agency ? <>
+        <SidebarGroup label="Principal">
+          <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/admin" onNavigate={onNavigate} />
+          {isVxAdmin && <SidebarItem icon={Users} label="Clientes" href="/admin/clients" onNavigate={onNavigate} />}
+          {isVxAdmin && <SidebarItem icon={Users} label="Equipe" href="/admin/team" onNavigate={onNavigate} />}
         </SidebarGroup>
-      )}
-      {showOperations && (
-        <SidebarGroup label="Operacao do Cliente">
+        {isVxFinanceiro && <SidebarGroup label="Financeiro">
+          <SidebarItem icon={CreditCard} label="Financeiro" href="/admin/financeiro" onNavigate={onNavigate} />
+        </SidebarGroup>}
+        {isVxProgramador && <SidebarGroup label="Operação do cliente">
           <SidebarItem icon={Upload} label="Uploads Recebidos" href="/admin/uploads" onNavigate={onNavigate} />
           <SidebarItem icon={Cpu} label="Processamento" href="/admin/processing" onNavigate={onNavigate} />
           <SidebarItem icon={Library} label="Biblioteca" href="/admin/library" onNavigate={onNavigate} />
           <SidebarItem icon={Glasses} label="Instalação" href="/admin/installation" onNavigate={onNavigate} />
+        </SidebarGroup>}
+        {isVxAdmin && <SidebarGroup label="Atendimento"><SidebarItem icon={Headphones} label="SAC" href="/admin/support" onNavigate={onNavigate} /></SidebarGroup>}
+      </> : <>
+        <SidebarGroup label="Principal">
+          <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/client" onNavigate={onNavigate} />
+          <SidebarItem icon={Milestone} label="Jornada VX" href="/client/onboarding" onNavigate={onNavigate} />
         </SidebarGroup>
-      )}
-      {isVxAdmin && (
-        <SidebarGroup label="Atendimento">
-          <SidebarItem icon={Headphones} label="SAC" href="/admin/support" onNavigate={onNavigate} />
+        <SidebarGroup label="Suporte">
+          <SidebarItem icon={Headphones} label="SAC" href="/client/support" onNavigate={onNavigate} />
+          {!isProjetista && <SidebarItem icon={CreditCard} label="Financeiro" href="/client/financial" onNavigate={onNavigate} />}
+          {!isProjetista && <SidebarItem icon={FolderOpen} label="Documentos" href="/client/documents" onNavigate={onNavigate} />}
         </SidebarGroup>
-      )}
-    </>
-  );
-
-  const clientItems = (
-    <>
-      <SidebarGroup label="Principal">
-        <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/client" onNavigate={onNavigate} />
-        <SidebarItem icon={Milestone} label="Jornada VX" href="/client/onboarding" onNavigate={onNavigate} />
-      </SidebarGroup>
-      <SidebarGroup label="Suporte">
-        <SidebarItem icon={Headphones} label="SAC" href="/client/support" onNavigate={onNavigate} />
-        {!isProjetista && <SidebarItem icon={CreditCard} label="Financeiro" href="/client/financial" onNavigate={onNavigate} />}
-        {!isProjetista && <SidebarItem icon={FolderOpen} label="Documentos" href="/client/documents" onNavigate={onNavigate} />}
-      </SidebarGroup>
-    </>
-  );
-
-  return (
-    <>
-      <div className="flex h-16 items-center border-b px-4 border-border">
-        <div className="flex items-center gap-2 overflow-hidden">
-          <Hexagon className="h-8 w-8 shrink-0 text-primary" />
-          <span className={cn("text-xl font-bold whitespace-nowrap", textClasses)}>VX</span>
+      </>}
+    </nav>
+    <footer className="shrink-0 space-y-2 border-t p-3">
+      <div className="flex min-w-0 items-center gap-2 rounded-md border bg-secondary p-2">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-foreground text-xs font-bold text-background">{profile?.full_name?.charAt(0) || "U"}</div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-semibold" title={profile?.full_name}>{profile?.full_name || "Conta VX"}</p>
+          <p className="truncate text-[10px] text-muted-foreground" title={profile?.email}>{profile?.email || roleLabel}</p>
         </div>
       </div>
-
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden p-3" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-        {(role === "admin" || role === "member") ? adminItems : clientItems}
-      </nav>
-
-      <div className="border-t p-3 border-border">
-        <div className={cn("flex flex-col sm:flex-row items-center", "justify-center group-hover:justify-between")}>
-          <div className="flex items-center overflow-hidden">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary">
-              <span className="font-semibold text-foreground">
-                {profile?.full_name?.charAt(0) || "U"}
-              </span>
-            </div>
-            <div className={cn("ml-3 truncate", textClasses)}>
-              <p className="truncate text-sm font-medium">{profile?.full_name}</p>
-              <p className="truncate text-xs text-muted-foreground">{(role === "admin" || role === "member") ? "VX" : "Cliente"}</p>
-            </div>
-          </div>
-          <button
-            onClick={handleLogout}
-            className={cn("rounded-md p-2 text-muted-foreground hover:bg-secondary shrink-0", 
-              isMobile ? "ml-auto" : "mt-2 group-hover:mt-0 group-hover:ml-auto w-full group-hover:w-auto flex justify-center group-hover:justify-start"
-            )}
-            title="Sair"
-          >
-            <LogOut className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-    </>
-  );
+      <button onClick={handleLogout} className="flex min-h-9 w-full items-center justify-center gap-2 rounded-md border bg-secondary text-xs text-muted-foreground transition-colors hover:text-foreground" type="button"><LogOut className="h-3.5 w-3.5"/> Sair</button>
+    </footer>
+  </>;
 }
 
 export function Sidebar() {
   const { isExpanded, isMobile, expand, collapse, setIsMobile } = useSidebarStore();
-
   useEffect(() => {
-    const checkMobile = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (mobile) collapse();
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
+    const checkMobile = () => { const mobile = window.innerWidth < 768; setIsMobile(mobile); if (mobile) collapse(); };
+    checkMobile(); window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, [setIsMobile, collapse]);
-
-  // Mobile: Sheet drawer
-  if (isMobile) {
-    return (
-      <Sheet open={isExpanded} onOpenChange={(open) => (open ? expand() : collapse())}>
-        <SheetContent side="left" className="w-64 p-0 flex flex-col bg-card border-r border-border">
-          <SheetHeader className="sr-only">
-            <SheetTitle>Menu de NavegaÃ§Ã£o</SheetTitle>
-          </SheetHeader>
-          <SidebarContent onNavigate={() => collapse()} />
-        </SheetContent>
-      </Sheet>
-    );
-  }
-
-  // Desktop: Fixed sidebar with CSS group hover expand
-  // Note we removed `onMouseEnter` because we will rely purely on CSS hover.
-  return (
-    <aside
-      className={cn(
-        "group fixed inset-y-0 left-0 z-50 hidden md:flex flex-col border-r bg-card transition-all duration-300 ease-in-out border-border",
-        "w-16 hover:w-60"
-      )}
-    >
-      <SidebarContent />
-    </aside>
+  if (isMobile) return (
+    <Sheet open={isExpanded} onOpenChange={open => open ? expand() : collapse()}>
+      <SheetContent side="left" className="flex w-64 flex-col border-r bg-card p-0">
+        <SheetHeader className="sr-only"><SheetTitle>Menu de navegação</SheetTitle></SheetHeader>
+        <SidebarContent onNavigate={collapse}/>
+      </SheetContent>
+    </Sheet>
   );
+  return <aside className="hidden h-full w-[var(--vx-sidebar-width)] shrink-0 flex-col border-r bg-card md:flex"><SidebarContent/></aside>;
 }
-

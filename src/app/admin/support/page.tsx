@@ -84,7 +84,7 @@ export default function AgencySupportPage() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
         </div>
       ) : tickets.length === 0 ? (
-        <div className="text-center py-24 bg-zinc-900/30 rounded-xl border border-zinc-800 border-dashed">
+        <div className="text-center py-24 bg-zinc-900/30 rounded-lg border border-zinc-800 border-dashed">
           <MessageCircle className="w-12 h-12 mx-auto text-zinc-700 mb-4" />
           <h3 className="text-lg font-medium text-zinc-300">Nenhum chamado aberto</h3>
           <p className="text-zinc-500 max-w-sm mx-auto">Tudo limpo por aqui! Ninguém solicitou suporte ainda.</p>
@@ -95,7 +95,7 @@ export default function AgencySupportPage() {
             <div 
               key={ticket.id}
               onClick={() => navigate(`/admin/support/${ticket.id}`)}
-              className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-zinc-900 border border-zinc-800 rounded-xl hover:border-zinc-700 hover:bg-zinc-800/80 cursor-pointer transition-all duration-200 gap-4"
+              className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-zinc-900 border border-zinc-800 rounded-lg hover:border-zinc-700 hover:bg-zinc-800/80 cursor-pointer transition-all duration-200 gap-4"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-3 mb-1">

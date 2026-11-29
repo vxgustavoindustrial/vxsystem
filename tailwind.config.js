@@ -17,6 +17,7 @@ module.exports = {
       },
     },
     extend: {
+      fontFamily: { sans: ["Inter", "system-ui", "Segoe UI", "sans-serif"] },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

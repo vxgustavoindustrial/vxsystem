@@ -174,7 +174,7 @@ export function AdminClientDetailPage() {
 
         <TabsContent value="overview" className="space-y-4 pt-4">
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border bg-card p-5">
+            <div className="rounded-lg border bg-card p-5">
               <h3 className="mb-4 text-lg font-semibold">Dados Cadastrais</h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -196,7 +196,7 @@ export function AdminClientDetailPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border bg-card p-5">
+            <div className="rounded-lg border bg-card p-5">
               <h3 className="mb-4 text-lg font-semibold">Modulos Ativos</h3>
               <div className="flex flex-wrap gap-2">
                 {activeModules.length > 0 ? (
@@ -225,7 +225,7 @@ export function AdminClientDetailPage() {
         </TabsContent>
 
         <TabsContent value="acquisition" className="space-y-4 pt-4">
-          <div className="rounded-xl border bg-card p-5">
+          <div className="rounded-lg border bg-card p-5">
             <h3 className="mb-4 text-lg font-semibold">Plano / Assinatura</h3>
             {loadingSubscription ? (
               <LoadingSkeleton className="h-32 w-full" />

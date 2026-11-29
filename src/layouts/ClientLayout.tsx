@@ -35,10 +35,10 @@ export function ClientLayout() {
   };
   
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background flex-col">
+    <div className="flex h-dvh w-full overflow-hidden bg-background flex-col">
       {impersonatedClientId && (
         <div className="bg-amber-600 text-white px-4 py-2 flex items-center justify-between z-50 shadow-md">
-          <div className="flex items-center gap-2 text-sm font-medium">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
             <span className="bg-amber-700/50 px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-bold">Modo Visualização</span>
             <span>Você está visualizando o portal como cliente.</span>
           </div>
@@ -53,11 +53,11 @@ export function ClientLayout() {
           </Button>
         </div>
       )}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar />
-        <div className="flex flex-col flex-1 transition-all duration-300 ease-in-out w-full md:ml-16 overflow-hidden bg-background">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden vx-grid">
           <TopBar />
-          <main className="flex-1 overflow-y-auto w-full p-4 md:p-6 lg:p-8">
+          <main className="vx-main min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
             <Outlet />
           </main>
         </div>

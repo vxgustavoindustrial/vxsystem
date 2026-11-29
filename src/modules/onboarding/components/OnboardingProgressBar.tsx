@@ -14,7 +14,7 @@ export function OnboardingProgressBar({
   const percentage = isCompleted ? 100 : Math.round((currentStep / totalSteps) * 100);
 
   return (
-    <div className="w-full space-y-2 mb-8 bg-zinc-900/50 border border-white/5 p-4 rounded-xl">
+    <div className="w-full space-y-2 mb-8 bg-zinc-900/50 border border-white/5 p-4 rounded-lg">
       <div className="flex items-center justify-between text-sm">
         <span className="text-zinc-400 font-medium">
           Progresso de Ativação

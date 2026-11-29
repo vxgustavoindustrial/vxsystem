@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type ElementType } from 'react';
+import { useEffect, useState, type ElementType } from 'react';
 import {
   CheckCircle2,
   Circle,
@@ -167,11 +167,11 @@ export function OnboardingRoadmap({ tasks, onToggleSubtask, readOnly = false }: 
                         {task.description && <p className="text-sm text-muted-foreground">{task.description}</p>}
 
                         <div className="grid gap-2 sm:grid-cols-2">
-                          <div className="rounded-xl bg-background/70 p-3 text-sm">
+                          <div className="rounded-lg bg-background/70 p-3 text-sm">
                             <span className="block text-xs uppercase tracking-[0.16em] text-muted-foreground">Prazo</span>
                             <span>{task.due_date ? format(new Date(task.due_date), 'dd/MM/yyyy', { locale: ptBR }) : 'Sem prazo'}</span>
                           </div>
-                          <div className="rounded-xl bg-background/70 p-3 text-sm">
+                          <div className="rounded-lg bg-background/70 p-3 text-sm">
                             <span className="block text-xs uppercase tracking-[0.16em] text-muted-foreground">Status</span>
                             <span>{task.status}</span>
                           </div>
@@ -205,7 +205,7 @@ export function OnboardingRoadmap({ tasks, onToggleSubtask, readOnly = false }: 
                           <div className="space-y-2">
                             <p className="text-sm font-semibold">Comentários</p>
                             {comments.map((comment) => (
-                              <div key={comment.id} className="rounded-xl border bg-background/60 p-3 text-sm">
+                              <div key={comment.id} className="rounded-lg border bg-background/60 p-3 text-sm">
                                 <div className="mb-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                                   <span>{comment.author}</span>
                                   <span>{format(new Date(comment.created_at), 'dd/MM HH:mm', { locale: ptBR })}</span>

@@ -460,7 +460,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
   return (
     <div className="space-y-6">
       {/* Navegação de Etapas */}
-      <div className="bg-card border border-border/80 rounded-2xl p-2 md:p-3 overflow-x-auto shadow-md">
+      <div className="bg-card border border-border/80 rounded-lg p-2 md:p-3 overflow-x-auto">
         <div className="flex space-x-1 md:space-x-2 min-w-[700px] justify-between">
           {stepsConfig.map((step) => {
             const Icon = step.icon;
@@ -473,7 +473,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 className={cn(
                   'flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-300 flex-1 justify-center font-medium text-xs md:text-sm',
                   isActive 
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-[1.02]' 
+                    ? 'bg-primary text-primary-foreground'
                     : isPassed
                       ? 'text-primary/80 hover:bg-muted/40' 
                       : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
@@ -498,20 +498,20 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
       </div>
 
       {/* Conteúdo das Etapas */}
-      <div className="bg-card border border-border/80 rounded-3xl p-6 md:p-8 shadow-lg min-h-[450px] relative overflow-hidden">
+      <div className="bg-card border border-border/80 rounded-lg p-6 md:p-8 min-h-[450px] relative overflow-hidden">
         {/* Fundo decorativo premium */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full filter blur-3xl pointer-events-none -mr-48 -mt-48" />
+
 
         {/* ETAPA 1: ACESSO */}
         {activeStep === 1 && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-6 animate-in fade-in duration-200">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
                 <Shield className="w-3.5 h-3.5" />
                 Segurança Industrial Garantida
               </div>
               <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                Boas-vindas à Esteira de Pós-Vendas da <span className="bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">VX Industrial</span>
+                Boas-vindas à Esteira de Pós-Vendas da <span className="text-foreground">VX Industrial</span>
               </h2>
               <p className="text-muted-foreground max-w-3xl leading-relaxed text-sm md:text-base">
                 Esta área foi desenvolvida exclusivamente para automatizar o recebimento, processamento e entrega dos modelos 3D que serão rodados em seus dispositivos de Realidade Virtual e Aumentada. 
@@ -519,8 +519,8 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
             </div>
 
             <div className="grid md:grid-cols-3 gap-6 pt-4">
-              <div className="bg-muted/40 border border-border/50 rounded-2xl p-5 hover:border-primary/30 transition-all duration-300">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+              <div className="bg-muted/40 border border-border/50 rounded-lg p-5 hover:border-primary/30 transition-all duration-300">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                   <Lock className="w-5 h-5 text-primary" />
                 </div>
                 <h3 className="font-bold text-base mb-2">Confidencialidade Rigorosa</h3>
@@ -529,8 +529,8 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 </p>
               </div>
 
-              <div className="bg-muted/40 border border-border/50 rounded-2xl p-5 hover:border-primary/30 transition-all duration-300">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+              <div className="bg-muted/40 border border-border/50 rounded-lg p-5 hover:border-primary/30 transition-all duration-300">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                   <Cpu className="w-5 h-5 text-primary" />
                 </div>
                 <h3 className="font-bold text-base mb-2">Engenharia de Otimização</h3>
@@ -539,8 +539,8 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 </p>
               </div>
 
-              <div className="bg-muted/40 border border-border/50 rounded-2xl p-5 hover:border-primary/30 transition-all duration-300">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+              <div className="bg-muted/40 border border-border/50 rounded-lg p-5 hover:border-primary/30 transition-all duration-300">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                   <Rocket className="w-5 h-5 text-primary" />
                 </div>
                 <h3 className="font-bold text-base mb-2">Pronto para o Dispositivo</h3>
@@ -553,7 +553,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
             <div className="pt-6 border-t border-border flex justify-end">
               <button
                 onClick={() => setActiveStep(2)}
-                className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:shadow-primary/20 hover:scale-[1.02] transition-all"
+                className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/90 transition-all"
               >
                 Iniciar Upload de Modelos
                 <ArrowRight className="w-4 h-4" />
@@ -564,9 +564,9 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
         {/* ETAPA 2: ENVIO DE ARQUIVOS */}
         {activeStep === 2 && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-6 animate-in fade-in duration-200">
             {isFinanceiro ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/30 p-6 text-center">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/30 p-6 text-center">
                 <AlertTriangle className="h-10 w-10 mx-auto text-amber-500 mb-3" />
                 <h3 className="font-bold text-lg mb-1">Acesso Restrito</h3>
                 <p className="text-sm text-muted-foreground">
@@ -595,7 +595,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                       placeholder="Ex: Motor Gerador Trifásico X-100"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                     />
                   </div>
 
@@ -607,7 +607,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                       placeholder="Descreva brevemente o projeto e a finalidade desta conversão..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
+                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
                     />
                   </div>
 
@@ -619,7 +619,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                       placeholder="Ex: Rotação do rotor primário, explosão do cabeçote superior ao toque do gatilho..."
                       value={animationDetails}
                       onChange={(e) => setAnimationDetails(e.target.value)}
-                      className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
+                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
                     />
                   </div>
 
@@ -631,7 +631,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                       placeholder="Ex: Acabamento metálico polido, luzes vermelhas piscantes no painel traseiro..."
                       value={lightingDetails}
                       onChange={(e) => setLightingDetails(e.target.value)}
-                      className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
+                      className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
                     />
                   </div>
                 </div>
@@ -646,7 +646,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                     onDragLeave={handleDrag}
                     onDrop={handleDrop}
                     className={cn(
-                      "flex-1 border-2 border-dashed rounded-3xl p-6 flex flex-col items-center justify-center text-center transition-all duration-300 min-h-[220px]",
+                      "flex-1 border border-dashed rounded-lg p-6 flex flex-col items-center justify-center text-center transition-all duration-300 min-h-[220px]",
                       dragActive 
                         ? "border-primary bg-primary/5 scale-[0.99]" 
                         : "border-border/80 hover:border-primary/40 bg-muted/20"
@@ -680,11 +680,11 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
                   {/* Lista de Arquivos Selecionados */}
                   {selectedFiles.length > 0 && (
-                    <div className="bg-muted/40 border border-border/50 rounded-2xl p-4 max-h-[180px] overflow-y-auto custom-scrollbar">
+                    <div className="bg-muted/40 border border-border/50 rounded-lg p-4 max-h-[180px] overflow-y-auto custom-scrollbar">
                       <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block mb-2">Arquivos selecionados ({selectedFiles.length})</span>
                       <div className="space-y-2">
                         {selectedFiles.map((file, index) => (
-                          <div key={index} className="flex items-center justify-between bg-card border border-border/60 rounded-xl p-2.5 text-xs">
+                          <div key={index} className="flex items-center justify-between bg-card border border-border/60 rounded-lg p-2.5 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
                               <FileText className="w-4 h-4 text-primary shrink-0" />
                               <span className="font-medium truncate max-w-[200px]">{file.name}</span>
@@ -709,14 +709,14 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 <button
                   type="button"
                   onClick={() => setActiveStep(1)}
-                  className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-xl transition-colors"
+                  className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-lg transition-colors"
                 >
                   Voltar
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded-xl shadow-lg hover:shadow-primary/20 hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 disabled:pointer-events-none transition-all"
+                  className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:hover:scale-100 disabled:pointer-events-none transition-all"
                 >
                   {isSubmitting ? (
                     <>
@@ -739,7 +739,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
         {/* ETAPA 3: PROCESSAMENTO (ESTEIRA DE CONVERSÃO) */}
         {activeStep === 3 && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-6 animate-in fade-in duration-200">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight">Esteira de Conversão & Acompanhamento</h2>
@@ -770,28 +770,28 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
             {selectedProject ? (
               <div className="space-y-6">
                 {/* Visual Tracker Cards */}
-                <div className="bg-muted/30 border border-border/50 rounded-2xl p-6">
+                <div className="bg-muted/30 border border-border/50 rounded-lg p-6">
                   {editingClientProject?.id === selectedProject.id ? (
                     <div className="space-y-4">
                       <div className="space-y-2">
                         <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Titulo</label>
-                        <input type="text" value={editClientForm.title} onChange={(e) => setEditClientForm({ ...editClientForm, title: e.target.value })} className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                        <input type="text" value={editClientForm.title} onChange={(e) => setEditClientForm({ ...editClientForm, title: e.target.value })} className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Descricao</label>
-                        <textarea value={editClientForm.description} onChange={(e) => setEditClientForm({ ...editClientForm, description: e.target.value })} rows={3} className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
+                        <textarea value={editClientForm.description} onChange={(e) => setEditClientForm({ ...editClientForm, description: e.target.value })} rows={3} className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Animacoes e interacoes</label>
-                        <textarea value={editClientForm.animation_details} onChange={(e) => setEditClientForm({ ...editClientForm, animation_details: e.target.value })} rows={2} className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
+                        <textarea value={editClientForm.animation_details} onChange={(e) => setEditClientForm({ ...editClientForm, animation_details: e.target.value })} rows={2} className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Cores e luzes</label>
-                        <textarea value={editClientForm.lighting_details} onChange={(e) => setEditClientForm({ ...editClientForm, lighting_details: e.target.value })} rows={2} className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
+                        <textarea value={editClientForm.lighting_details} onChange={(e) => setEditClientForm({ ...editClientForm, lighting_details: e.target.value })} rows={2} className="w-full bg-muted/50 border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
                       </div>
                       <div className="flex gap-2">
-                        <button onClick={() => void saveClientEdit()} disabled={isSubmitting || !editClientForm.title.trim()} className="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-xl disabled:opacity-50">{isSubmitting ? "Salvando..." : "Salvar"}</button>
-                        <button onClick={() => setEditingClientProject(null)} disabled={isSubmitting} className="px-4 py-2 border border-border font-bold text-xs rounded-xl hover:bg-muted">Cancelar</button>
+                        <button onClick={() => void saveClientEdit()} disabled={isSubmitting || !editClientForm.title.trim()} className="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg disabled:opacity-50">{isSubmitting ? "Salvando..." : "Salvar"}</button>
+                        <button onClick={() => setEditingClientProject(null)} disabled={isSubmitting} className="px-4 py-2 border border-border font-bold text-xs rounded-lg hover:bg-muted">Cancelar</button>
                       </div>
                     </div>
                   ) : (
@@ -847,7 +847,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                             isDone 
                               ? "bg-emerald-500 border-transparent text-white" 
                               : isCurrent 
-                                ? "bg-primary border-transparent text-primary-foreground scale-110 shadow-lg shadow-primary/20" 
+                                ? "bg-primary border-transparent text-primary-foreground"
                                 : "bg-card border-border text-muted-foreground"
                           )}>
                             {isDone ? '✓' : stepItem.step}
@@ -866,8 +866,8 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
                 <div className="grid md:grid-cols-2 gap-6">
                   {/* Entrega Estimada */}
-                  <div className="bg-card border border-border/80 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                  <div className="bg-card border border-border/80 rounded-lg p-5 flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
                       <Clock className="w-6 h-6" />
                     </div>
                     <div>
@@ -882,7 +882,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
                   {/* Notas Técnicas / Alerta de Suporte */}
                   {selectedProject.technical_notes && (
-                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-5 flex items-start gap-3">
+                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-5 flex items-start gap-3">
                       <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                       <div className="space-y-1">
                         <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest block">Observação Técnica / Dúvida Pendente</span>
@@ -904,11 +904,11 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
                 {/* Arquivos do Projeto */}
                 {projectFiles.length > 0 && (
-                  <div className="bg-muted/10 border border-border/50 rounded-2xl p-5">
+                  <div className="bg-muted/10 border border-border/50 rounded-lg p-5">
                     <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Arquivos de Entrada Enviados</h4>
                     <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
                       {projectFiles.filter(f => !f.is_result).map(file => (
-                        <div key={file.id} className="bg-card border border-border/60 rounded-xl p-3 flex items-center justify-between text-xs">
+                        <div key={file.id} className="bg-card border border-border/60 rounded-lg p-3 flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2 min-w-0">
                             <FileText className="w-4 h-4 text-primary shrink-0" />
                             <span className="font-semibold truncate max-w-[140px]">{file.file_name}</span>
@@ -923,7 +923,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 )}
               </div>
             ) : (
-              <div className="text-center p-8 bg-muted/20 border border-dashed border-border rounded-2xl flex flex-col items-center justify-center min-h-[220px]">
+              <div className="text-center p-8 bg-muted/20 border border-dashed border-border rounded-lg flex flex-col items-center justify-center min-h-[220px]">
                 <FolderOpen className="w-10 h-10 text-muted-foreground/50 mb-3" />
                 <h4 className="font-bold text-sm mb-1">Nenhum projeto em andamento</h4>
                 <p className="text-xs text-muted-foreground max-w-sm mb-4">
@@ -931,7 +931,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 </p>
                 <button
                   onClick={() => setActiveStep(2)}
-                  className="px-4 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:scale-[1.02] shadow-sm transition-transform"
+                  className="px-4 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:scale-[1.02] transition-transform"
                 >
                   Criar Primeiro Projeto
                 </button>
@@ -941,13 +941,13 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
             <div className="pt-6 border-t border-border flex justify-between">
               <button
                 onClick={() => setActiveStep(2)}
-                className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-xl transition-colors"
+                className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-lg transition-colors"
               >
                 Voltar
               </button>
               <button
                 onClick={() => setActiveStep(4)}
-                className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-xl shadow-md hover:scale-[1.02] transition-transform"
+                className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-lg hover:scale-[1.02] transition-transform"
               >
                 Biblioteca de Downloads
                 <ArrowRight className="w-4.5 h-4.5" />
@@ -958,7 +958,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
         {/* ETAPA 4: BIBLIOTECA DE DOWNLOADS */}
         {activeStep === 4 && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-6 animate-in fade-in duration-200">
             <div>
               <h2 className="text-2xl font-bold tracking-tight">Biblioteca de Downloads</h2>
               <p className="text-xs text-muted-foreground mt-1">
@@ -971,7 +971,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
               <div className="space-y-6">
                 {projects.filter(p => p.status === 'completed').map(proj => {
                   return (
-                    <div key={proj.id} className="bg-muted/30 border border-border/50 rounded-2xl p-5 space-y-4">
+                    <div key={proj.id} className="bg-muted/30 border border-border/50 rounded-lg p-5 space-y-4">
                       <div className="flex justify-between items-center border-b border-border/60 pb-3">
                         <div>
                           <h4 className="font-bold text-base text-foreground">{proj.title}</h4>
@@ -991,7 +991,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 })}
               </div>
             ) : (
-              <div className="text-center p-8 bg-muted/20 border border-dashed border-border rounded-2xl flex flex-col items-center justify-center min-h-[220px]">
+              <div className="text-center p-8 bg-muted/20 border border-dashed border-border rounded-lg flex flex-col items-center justify-center min-h-[220px]">
                 <FileCheck className="w-10 h-10 text-muted-foreground/50 mb-3" />
                 <h4 className="font-bold text-sm mb-1">Nenhum arquivo convertido ainda</h4>
                 <p className="text-xs text-muted-foreground max-w-sm">
@@ -1003,14 +1003,14 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
             <div className="pt-6 border-t border-border flex justify-between">
               <button
                 onClick={() => setActiveStep(3)}
-                className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-xl transition-colors"
+                className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-lg transition-colors"
               >
                 Voltar
               </button>
               {!isProjetista && (
                 <button
                   onClick={() => setActiveStep(5)}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-xl shadow-md hover:scale-[1.02] transition-transform"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-lg hover:scale-[1.02] transition-transform"
                 >
                   Acessar Setup Óculos
                   <ArrowRight className="w-4.5 h-4.5" />
@@ -1022,7 +1022,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
 
         {/* ETAPA 5: SETUP ÓCULOS */}
         {activeStep === 5 && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-6 animate-in fade-in duration-200">
             <div className="space-y-2">
               <h2 className="text-2xl font-bold tracking-tight">Instalação & Configuração de Óculos</h2>
               <p className="text-xs text-muted-foreground">
@@ -1033,7 +1033,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
             <div className="grid md:grid-cols-3 gap-6 pt-2">
               {/* Tutoriais de Dispositivo */}
               <div className="md:col-span-2 space-y-4">
-                <div className="bg-muted/40 border border-border/50 rounded-2xl p-5 space-y-3">
+                <div className="bg-muted/40 border border-border/50 rounded-lg p-5 space-y-3">
                   <h3 className="font-bold text-sm flex items-center gap-2">
                     <Cpu className="w-4 h-4 text-primary" />
                     Como Instalar (Passo a Passo Padrão)
@@ -1048,7 +1048,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 </div>
 
                 {/* Ajuda / Dúvidas */}
-                <div className="bg-card border border-border/80 rounded-2xl p-5 flex items-start gap-3.5 shadow-sm">
+                <div className="bg-card border border-border/80 rounded-lg p-5 flex items-start gap-3.5">
                   <HelpCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-bold text-xs uppercase tracking-wider mb-1">Precisa de Ajuda Técnica?</h4>
@@ -1074,7 +1074,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 {softwares.length > 0 ? (
                   <div className="space-y-3">
                     {softwares.map(soft => (
-                      <div key={soft.id} className="bg-card border border-border/80 rounded-2xl p-4 space-y-3 shadow-sm hover:border-primary/25 transition-all">
+                      <div key={soft.id} className="bg-card border border-border/80 rounded-lg p-4 space-y-3 hover:border-primary/25 transition-all">
                         <div className="flex justify-between items-start">
                           <div>
                             <h4 className="font-bold text-xs">{soft.title}</h4>
@@ -1111,7 +1111,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center p-6 bg-muted/20 border border-dashed border-border rounded-2xl text-xs text-muted-foreground">
+                  <div className="text-center p-6 bg-muted/20 border border-dashed border-border rounded-lg text-xs text-muted-foreground">
                     Nenhum utilitário disponível no momento.
                   </div>
                 )}
@@ -1121,7 +1121,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
             <div className="pt-6 border-t border-border flex justify-between">
               <button
                 onClick={() => setActiveStep(4)}
-                className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-xl transition-colors"
+                className="px-5 py-2.5 border border-border hover:bg-muted font-bold text-xs rounded-lg transition-colors"
               >
                 Voltar
               </button>
@@ -1129,7 +1129,7 @@ export function OnboardingVXSteps({ clientId, initialStep = 1 }: OnboardingVXSte
                 onClick={() => {
                   toast.success('Onboarding VX Industrial concluído com sucesso!');
                 }}
-                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors shadow-md"
+                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors"
               >
                 Concluir Onboarding
               </button>
@@ -1181,7 +1181,7 @@ function ResultFilesList({ projectId }: { projectId: string }) {
 
   if (files.length === 0) {
     return (
-      <div className="text-xs text-muted-foreground italic p-2 bg-muted/40 rounded-xl">
+      <div className="text-xs text-muted-foreground italic p-2 bg-muted/40 rounded-lg">
         Nenhum arquivo final anexado para download. Por favor, aguarde o processamento terminar.
       </div>
     );
@@ -1190,7 +1190,7 @@ function ResultFilesList({ projectId }: { projectId: string }) {
   return (
     <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
       {files.map(file => (
-        <div key={file.id} className="bg-card border border-border/70 rounded-xl p-3 flex items-center justify-between shadow-sm">
+        <div key={file.id} className="bg-card border border-border/70 rounded-lg p-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500 shrink-0">
               <FileCheck className="w-4 h-4" />

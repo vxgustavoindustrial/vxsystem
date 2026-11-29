@@ -10,15 +10,15 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between py-4 pb-6", className)}>
+    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg border bg-card p-5", className)}>
       <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{title}</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">{title}</h2>
         {description && (
-          <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && (
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           {actions}
         </div>
       )}

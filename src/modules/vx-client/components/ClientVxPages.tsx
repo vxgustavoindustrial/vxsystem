@@ -54,7 +54,7 @@ export function ClientAccessPage() {
 
   if (!isAuthLoading && !clientId) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[400px] border border-dashed rounded-3xl bg-card mt-6 animate-in fade-in">
+      <div className="flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[400px] border border-dashed rounded-lg bg-card mt-6 animate-in fade-in">
         <AlertTriangle className="w-12 h-12 mb-4 text-amber-500" />
         <h4 className="font-bold text-xl mb-2 text-foreground">Perfil de Cliente Incompleto</h4>
         <p className="text-sm text-center max-w-md">
@@ -66,9 +66,9 @@ export function ClientAccessPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-3 duration-500">
-      <header className="relative overflow-hidden rounded-3xl border border-border bg-card p-7">
-        <div className="absolute right-0 top-0 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+    <div className="space-y-6 animate-in fade-in duration-200">
+      <header className="relative overflow-hidden rounded-lg border border-border bg-card p-7">
+
         <div className="relative max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">Etapa 1</p>
           <h1 className="mt-3 text-3xl font-bold">Sua Area VX</h1>
@@ -77,7 +77,7 @@ export function ClientAccessPage() {
       </header>
       {loading ? <LoadingSkeleton className="h-72 w-full" /> : (
         <div className="grid gap-5 lg:grid-cols-3">
-          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Monitor className="h-5 w-5 text-primary" /> Conta ativa</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><p className="font-semibold">{profile?.full_name || "Usuario VX"}</p><p className="text-muted-foreground">{profile?.email}</p><div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 p-3 text-emerald-500"><BadgeCheck className="h-4 w-4" /> Acesso autenticado</div></CardContent></Card>
+          <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Monitor className="h-5 w-5 text-primary" /> Conta ativa</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><p className="font-semibold">{profile?.full_name || "Usuario VX"}</p><p className="text-muted-foreground">{profile?.email}</p><div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 p-3 text-emerald-500"><BadgeCheck className="h-4 w-4" /> Acesso autenticado</div></CardContent></Card>
           <Card><CardHeader><CardTitle className="flex items-center gap-2 text-lg"><CreditCard className="h-5 w-5 text-primary" /> Plano contratado</CardTitle></CardHeader><CardContent className="space-y-3 text-sm">
             {subscription ? <><p className="text-xl font-bold">{subscription.plan_name}</p><p className="text-muted-foreground">{Number(subscription.monthly_amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mes</p><p>SAC: {subscription.support_level} - {subscription.platform_seats} licenca(s)</p></> : <p className="text-muted-foreground">Plano ainda nao disponibilizado.</p>}
           </CardContent></Card>
@@ -88,7 +88,7 @@ export function ClientAccessPage() {
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><FileSignature className="h-5 w-5 text-primary" /> Documentos liberados</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {contracts.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum contrato assinado disponivel na sua area.</p> : contracts.map((contract) => (
-            <div key={contract.id} className="flex flex-col justify-between gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center">
+            <div key={contract.id} className="flex flex-col justify-between gap-3 rounded-lg border border-border p-4 sm:flex-row sm:items-center">
               <div><p className="font-semibold">{contract.title}</p><p className="text-sm text-muted-foreground">{contractNames[contract.contract_type]} - {contract.status}</p></div>
               {contract.document_url && <a className="text-sm font-medium text-primary hover:underline" href={contract.document_url} rel="noreferrer" target="_blank">Visualizar</a>}
             </div>
@@ -108,7 +108,7 @@ function ProjectStage({ step }: { step: number }) {
     // Perfil projetista: Processamento, Biblioteca de Downloads e Instalacao
     // sao bloqueados (o backend/RLS ja nega os dados). Navegacao volta para o onboarding.
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[400px] border border-dashed rounded-3xl bg-card mt-6 animate-in fade-in">
+      <div className="flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[400px] border border-dashed rounded-lg bg-card mt-6 animate-in fade-in">
         <ShieldCheck className="w-12 h-12 mb-4 text-amber-500" />
         <h4 className="font-bold text-xl mb-2 text-foreground">Acesso Restrito</h4>
         <p className="text-sm text-center max-w-md">
@@ -124,7 +124,7 @@ function ProjectStage({ step }: { step: number }) {
   
   if (!clientId) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[400px] border border-dashed rounded-3xl bg-card mt-6 animate-in fade-in">
+      <div className="flex flex-col items-center justify-center p-12 text-muted-foreground min-h-[400px] border border-dashed rounded-lg bg-card mt-6 animate-in fade-in">
         <AlertTriangle className="w-12 h-12 mb-4 text-amber-500" />
         <h4 className="font-bold text-xl mb-2 text-foreground">Perfil de Cliente Incompleto</h4>
         <p className="text-sm text-center max-w-md">

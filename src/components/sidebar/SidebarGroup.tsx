@@ -1,35 +1,15 @@
-import React from "react";
-import { useSidebarStore } from "../../store/sidebarStore";
-import { cn } from "../../lib/utils";
+import type { ReactNode } from "react";
 
 export interface SidebarGroupProps {
   label: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export function SidebarGroup({ label, children }: SidebarGroupProps) {
-  const { isMobile } = useSidebarStore();
-  const isDesktop = !isMobile;
-
   return (
-    <div className="mb-4">
-      {isDesktop ? (
-        <>
-          <h4 className="mb-1 hidden px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground group-hover:block">
-            {label}
-          </h4>
-          <div className="mb-1 h-4 w-full flex items-center justify-center group-hover:hidden">
-            <div className="w-6 border-b border-border" />
-          </div>
-        </>
-      ) : (
-        <h4 className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {label}
-        </h4>
-      )}
-      <div className={cn("space-y-1", isDesktop && "flex flex-col items-center group-hover:block")}>
-        {children}
-      </div>
-    </div>
+    <section className="mb-4 last:mb-0">
+      <h4 className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{label}</h4>
+      <div className="space-y-0.5">{children}</div>
+    </section>
   );
 }
