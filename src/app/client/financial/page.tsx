@@ -199,6 +199,7 @@ export function ClientFinancialPage() {
               </Button>
             )}
 
+            {invoice.boleto_line && <Button variant="outline" size="sm" onClick={()=>void navigator.clipboard.writeText(invoice.boleto_line!).then(()=>toast.success("Linha digitável copiada"),()=>toast.error("Não foi possível copiar"))}>Copiar linha digitável</Button>}
             {invoice.file_url && (
               <Button
                 variant="outline"

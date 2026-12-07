@@ -67,6 +67,7 @@ export interface FinancialInvoice {
   paid_at?: string | null;
   file_url?: string;
   client_notes?: string;
+  boleto_line?: string | null;
   dispute_message?: string;
   dispute_at?: string;
   created_at: string;

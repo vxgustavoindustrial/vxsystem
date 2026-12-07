@@ -151,7 +151,7 @@ serve(async (req) => {
       return json({ error: "Project not found" }, 404)
     }
 
-    const isVxUser = profile.role === "admin" || profile.vx_role === "programador" || profile.vx_role === "admin"
+    const isVxUser = ["admin","member"].includes(profile.role) && (profile.vx_role === "programador" || profile.vx_role === "admin" || (profile.role === "admin" && profile.vx_role == null))
     const isClientProjetista = profile.role === "client" && profile.client_id === clientId && profile.client_role === "projetista"
 
     if (isResult && !isVxUser) {

@@ -246,6 +246,7 @@ export function AdminFinancialPage() {
 
         return (
           <div className="flex gap-2">
+            {(isVxAdmin || isVxFinanceiro) && ["pending","overdue"].includes(row.original.status) && <Button variant="outline" size="sm" onClick={async()=>{if(!confirm("Enviar lembrete de boleto no portal do cliente?"))return;const r=await supabase.rpc("vx_send_invoice_reminder",{p_id:row.original.id});if(r.error)toast.error("Falha ao enviar lembrete.");else if(r.data)toast.success("Lembrete enviado no portal.");else toast.info("Lembrete já enviado hoje.");}}>Cobrar</Button>}
             {isVxAdmin && row.original.status !== 'paid' && (
               <Button variant="outline" size="sm" onClick={handleMarkAsPaid}>
                 Pago

@@ -1157,13 +1157,7 @@ function ResultFilesList({ projectId }: { projectId: string }) {
         .order('created_at', { ascending: true });
 
       if (!error && data) {
-        const resultFiles = await Promise.all(
-          (data as VXProjectFile[]).map(async (file) => ({
-            ...file,
-            file_url: await createProjectDownloadUrl(file.file_url),
-          }))
-        );
-        setFiles(resultFiles);
+        setFiles(data as VXProjectFile[]);
       }
       setLoading(false);
     };
@@ -1205,15 +1199,23 @@ function ResultFilesList({ projectId }: { projectId: string }) {
             </div>
           </div>
 
-          <a
-            href={file.file_url}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button type="button"
+            onClick={async () => {
+              const tab=window.open("about:blank","_blank");
+              if(tab)tab.opener=null;
+              try {
+                const allowed=await supabase.rpc("vx_can_download_project_file",{p_file:file.id});
+                if(allowed.error || allowed.data!==true)throw new Error("Download não autorizado. Confirme a publicação e a licença com a VX.");
+                const url=await createProjectDownloadUrl(file.file_url);
+                if(tab)tab.location.href=url;else window.location.assign(url);
+              }catch(e){tab?.close();toast.error(e instanceof Error?e.message:"Não foi possível liberar o download.");}
+            }}
             className="w-7 h-7 rounded-lg bg-secondary hover:bg-muted border border-border flex items-center justify-center text-foreground transition-colors shrink-0"
-            title="Download de Alta Velocidade"
+            title="Solicitar download"
+            aria-label={"Baixar "+file.file_name}
           >
             <Download className="w-3.5 h-3.5" />
-          </a>
+          </button>
         </div>
       ))}
     </div>

@@ -28,6 +28,9 @@ const AdminProcessingPage = lazy(() => import('./modules/vx-admin/components/Adm
 const AdminLibraryPage = lazy(() => import('./modules/vx-admin/components/AdminOperationsPages').then((mod) => ({ default: mod.AdminLibraryPage })));
 const AdminInstallationPage = lazy(() => import('./modules/vx-admin/components/AdminOperationsPages').then((mod) => ({ default: mod.AdminInstallationPage })));
 
+const VxLicensesPage = lazy(() => import('./components/cards/VxLicensesPage').then(m => ({default:m.VxLicensesPage})));
+const VxContractsPage = lazy(() => import('./components/documents/VxContractsPage').then(m => ({default:m.VxContractsPage})));
+const VxDriveJobsPage = lazy(() => import('./components/cards/VxDriveJobsPage').then(m => ({default:m.VxDriveJobsPage})));
 const ClientDashboard = lazy(() => import('./app/client/page').then((mod) => ({ default: mod.ClientDashboard })));
 const ClientOnboardingPage = lazy(() => import('./app/client/onboarding/page').then((mod) => ({ default: mod.ClientOnboardingPage })));
 const ClientSupportPage = lazy(() => import('./app/client/support/page').then((mod) => ({ default: mod.ClientSupportPage })));
@@ -201,6 +204,9 @@ export default function App() {
           <Route element={<ProtectedRoute requiredRole="admin" />}>
             <Route element={<AdminLayout />}>
               <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/licenses" element={<VxLicensesPage admin />} />
+              <Route path="/admin/contracts" element={<VxContractsPage admin />} />
+              <Route path="/admin/drive" element={<VxDriveJobsPage />} />
               <Route path="/admin/financeiro" element={<UnifiedFinancialPage />} />
               <Route path="/admin/support" element={<AdminSupportPage />} />
               <Route path="/admin/support/:ticketId" element={<AdminTicketDetailPage />} />
@@ -217,6 +223,8 @@ export default function App() {
           <Route element={<ProtectedRoute requiredRole="client" />}>
             <Route element={<ClientLayout />}>
               <Route path="/client" element={<ClientDashboard />} />
+              <Route path="/client/licenses" element={<VxLicensesPage />} />
+              <Route path="/client/contracts" element={<VxContractsPage />} />
               <Route path="/client/access" element={<ClientAccessPage />} />
               <Route path="/client/onboarding" element={<ClientOnboardingPage />} />
               <Route path="/client/support" element={<ClientSupportPage />} />

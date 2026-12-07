@@ -11,11 +11,11 @@ import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 type Contract = {
   id: string;
   title: string;
-  contract_type: "service" | "nda" | "platform";
+  kind: "service" | "nda" | "license" | "amendment";
   status: string;
   starts_on: string | null;
-  ends_on: string | null;
-  document_url: string | null;
+  expires_on: string | null;
+  file_path: string;
 };
 type Subscription = {
   id: string;
@@ -27,7 +27,7 @@ type Subscription = {
   starts_on: string;
 };
 
-const contractNames = { service: "Prestacao de servico", nda: "Confidencialidade", platform: "Plataforma VX" };
+const contractNames = { service: "Prestacao de servico", nda: "Confidencialidade", license: "Licença", amendment: "Aditivo" };
 
 export function ClientAccessPage() {
   const { clientId, profile, clientRole, isLoading: isAuthLoading } = useAuth();
@@ -42,7 +42,7 @@ export function ClientAccessPage() {
     }
     const timer = window.setTimeout(async () => {
       const [contractsResult, planResult] = await Promise.all([
-        supabase.from("service_contracts").select("*").eq("client_id", clientId).order("created_at", { ascending: false }),
+        supabase.from("vx_contracts").select("*").eq("client_id", clientId).in("status",["active","closed"]).order("created_at", { ascending: false }),
         supabase.from("client_subscriptions").select("*").eq("client_id", clientId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       ]);
       setContracts((contractsResult.data as Contract[] | null) || []);
@@ -89,8 +89,8 @@ export function ClientAccessPage() {
         <CardContent className="space-y-3">
           {contracts.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum contrato assinado disponivel na sua area.</p> : contracts.map((contract) => (
             <div key={contract.id} className="flex flex-col justify-between gap-3 rounded-lg border border-border p-4 sm:flex-row sm:items-center">
-              <div><p className="font-semibold">{contract.title}</p><p className="text-sm text-muted-foreground">{contractNames[contract.contract_type]} - {contract.status}</p></div>
-              {contract.document_url && <a className="text-sm font-medium text-primary hover:underline" href={contract.document_url} rel="noreferrer" target="_blank">Visualizar</a>}
+              <div><p className="font-semibold">{contract.title}</p><p className="text-sm text-muted-foreground">{contractNames[contract.kind]} - {contract.status}</p></div>
+              <Link to="/client/contracts" className="text-sm font-medium text-primary hover:underline">Ver contratos</Link>
             </div>
           ))}
         </CardContent>

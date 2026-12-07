@@ -115,12 +115,12 @@ serve(async (request) => {
     const admin = createClient(url, serviceRoleKey);
     const { data: actor } = await admin.from("profiles").select("role, vx_role, is_active").eq("id", identity.user.id).maybeSingle();
     if (!actor?.is_active) return json({ error: "Acesso negado." }, 403);
-    if (actor.role !== "admin" && actor.vx_role !== "programador") {
+    if (!["admin","member"].includes(actor.role) || !(actor.vx_role === "admin" || actor.vx_role === "programador" || (actor.role === "admin" && actor.vx_role == null))) {
       return json({ error: "Somente administradores ou programadores podem baixar arquivos." }, 403);
     }
 
     const body = (await request.json()) as { bucket: string; files: { name: string; path: string }[] };
-    if (!body.bucket || !body.files?.length) {
+    if (body.bucket !== "vx-projects" || !Array.isArray(body.files) || !body.files.length || body.files.length > 100) {
       return json({ error: "Informe bucket e lista de arquivos." }, 400);
     }
 
@@ -128,7 +128,9 @@ serve(async (request) => {
     const signedUrls: { name: string; url: string }[] = [];
 
     for (const file of body.files) {
-      const r2ObjectKey = getR2ObjectKey(file.path);
+      const {data:registered,error:registeredError}=await admin.from("vx_project_files").select("id,is_result,file_url").eq("file_url",file.path).eq("is_result",false).maybeSingle();
+      if (registeredError || !registered) return json({error:"ZIP permitido apenas para arquivos originais cadastrados."},403);
+      const r2ObjectKey = getR2ObjectKey(registered.file_url);
       if (r2ObjectKey) {
         const signedUrl = await createR2SignedUrl("GET", r2ObjectKey);
         signedUrls.push({ name: file.name, url: signedUrl });
@@ -136,7 +138,7 @@ serve(async (request) => {
       }
 
       if (/^https?:\/\//i.test(file.path)) {
-        signedUrls.push({ name: file.name, url: file.path });
+        return json({error:"Links externos não são suportados no ZIP seguro."},400);
         continue;
       }
 

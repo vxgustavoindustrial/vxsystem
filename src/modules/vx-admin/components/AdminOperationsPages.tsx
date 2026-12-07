@@ -4,7 +4,7 @@ import { Cpu, Download, FileUp, Glasses, Loader2, Monitor, PackageCheck, Plus, U
 import { toast } from "sonner";
 import { supabase } from "@/services/supabase";
 import { useAuthStore } from "@/store/authStore";
-import { ClientAccessTab } from "@/components/team/ClientAccessTab";
+import { VxApkCatalog } from "@/components/cards/VxApkCatalog"; import { ClientAccessTab } from "@/components/team/ClientAccessTab";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ type ProjectFile = {
   file_type: string;
   file_size: number | null;
   is_result: boolean;
+  drive_file_id?: string | null;
   created_at: string;
 };
 type Project = {
@@ -395,50 +396,16 @@ export function AdminProjectOperationsPage({ view }: { view: "uploads" | "proces
       const { error: updateError } = await supabase.from("vx_projects").update({ status: "completed" }).eq("id", selected.id);
       if (updateError) throw new Error("Arquivo enviado, mas houve erro ao finalizar o projeto.");
 
-      toast.success("Entrega publicada na biblioteca do cliente.");
+      toast.success(extension === "apk" ? "APK registrado como rascunho. Configure a licença e publique na biblioteca." : "Entrega publicada na biblioteca do cliente.");
       setResultFile(null);
       void load();
 
-      if (canPublishApk) {
-        void syncWithGoogleDrive(selected.client_id, selected.id, fileUrl, accessToken);
-      }
+
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao publicar entrega.");
     } finally {
       setSaving(false);
       setUploadProgress(null);
-    }
-  };
-
-  // Sincroniza o APK publicado com a biblioteca do cliente no Google Drive.
-  // Nao bloqueia a publicacao: falha aqui e apenas reportada.
-  const syncWithGoogleDrive = async (clientId: string, projectId: string, fileUrl: string, accessToken: string) => {
-    try {
-      const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/drive-manager`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({ action: "publish-apk", clientId, projectId, apkUrl: fileUrl }),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.error || "Falha na sincronizacao com o Google Drive.");
-      }
-
-      const data = await res.json();
-      if (data.driveFileId) {
-        await supabase.from("vx_project_files").update({ drive_file_id: data.driveFileId }).eq("file_url", fileUrl);
-      }
-      if (data.movedToBackup?.length) {
-        toast.info(`${data.movedToBackup.length} entrega(s) anterior(es) movida(s) para backup no Google Drive.`);
-      }
-      toast.success("APK sincronizado na biblioteca do Google Drive.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Nao foi possivel sincronizar com o Google Drive.");
     }
   };
 
@@ -498,14 +465,15 @@ export function AdminProjectOperationsPage({ view }: { view: "uploads" | "proces
               )}
               {view === "library" && (
                 <div className="space-y-6">
+                  <VxApkCatalog key={selected.id} clientId={selected.client_id} projectId={selected.id} files={selected.vx_project_files || []}/>
                   <Files files={(selected.vx_project_files || []).filter((file) => file.is_result)} allowDownload />
                   <form className="space-y-4 rounded-lg border border-border bg-muted/20 p-5" onSubmit={publishResult}>
                     <h3 className="font-semibold">Publicar nova entrega</h3>
-                    <p className="text-sm text-muted-foreground">Ao publicar, o projeto passa para finalizado e o cliente recebe acesso ao arquivo na propria biblioteca.</p>
+                    <p className="text-sm text-muted-foreground">Ao enviar, o projeto passa para finalizado. O APK entra como rascunho e precisa ser publicado pelo administrador com um produto vinculado.</p>
                     <Input type="file" accept={canPublishApk ? ".apk" : ".step,.pdf,.jpg,.jpeg,.png"} onChange={(event) => setResultFile(event.target.files?.[0] || null)} />
                     <p className="text-xs text-muted-foreground">O arquivo sera enviado direto para o Cloudflare R2. O Supabase guarda apenas a referencia para exibir o botao de download.</p>
                     {uploadProgress !== null && <p className="text-xs font-semibold text-primary">Enviando para Cloudflare R2: {uploadProgress}%</p>}
-                    <Button disabled={saving || !resultFile}><Plus className="mr-2 h-4 w-4" />{saving ? uploadProgress !== null ? `Enviando ${uploadProgress}%` : "Publicando..." : "Publicar entrega final"}</Button>
+                    <Button disabled={saving || !resultFile}><Plus className="mr-2 h-4 w-4" />{saving ? uploadProgress !== null ? `Enviando ${uploadProgress}%` : "Publicando..." : "Registrar entrega final"}</Button>
                   </form>
                 </div>
               )}

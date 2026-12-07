@@ -32,7 +32,7 @@ export function FinancialCreateModal({ open, onOpenChange, onSuccess }: Financia
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState<'labor' | 'ads' | 'software' | 'other'>('labor');
-  const [dueDate, setDueDate] = useState("");
+  const [dueDate, setDueDate] = useState(""); const [boletoLine, setBoletoLine] = useState("");
   const [sourceType, setSourceType] = useState<"file" | "link">("file");
   const [externalLink, setExternalLink] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -52,7 +52,7 @@ export function FinancialCreateModal({ open, onOpenChange, onSuccess }: Financia
     setDescription("");
     setAmount("");
     setCategory("labor");
-    setDueDate("");
+    setDueDate(""); setBoletoLine("");
     setSourceType("file");
     setExternalLink("");
     setFile(null);
@@ -68,7 +68,7 @@ export function FinancialCreateModal({ open, onOpenChange, onSuccess }: Financia
     if (!clientId) return toast.error("Selecione um cliente.");
     if (!title) return toast.error("Insira um título.");
     if (!amount) return toast.error("Insira o valor.");
-    if (!dueDate) return toast.error("Insira a data de vencimento.");
+    if (boletoLine && !/^\d{47,48}$/.test(boletoLine.replace(/[^0-9]/g,""))) return toast.error("Informe a linha digitável de 47 ou 48 dígitos."); if (!dueDate) return toast.error("Insira a data de vencimento.");
     
     if (sourceType === "file" && !file) return toast.error("Selecione um arquivo.");
     if (sourceType === "link" && !externalLink) return toast.error("Insira o link externo.");
@@ -100,7 +100,7 @@ export function FinancialCreateModal({ open, onOpenChange, onSuccess }: Financia
         description,
         amount: parseFloat(amount),
         category,
-        due_date: dueDate,
+        due_date: dueDate, boleto_line: boletoLine.replace(/[^0-9]/g,"") || null,
         file_url: finalFileUrl,
         status: 'pending'
       });
@@ -194,6 +194,7 @@ export function FinancialCreateModal({ open, onOpenChange, onSuccess }: Financia
           </div>
 
           <div className="space-y-2">
+            <label className="block space-y-1 text-sm">Linha digitável (opcional)<Input inputMode="numeric" value={boletoLine} onChange={e=>setBoletoLine(e.target.value)} placeholder="Cole o código do boleto emitido pelo banco" /></label>
             <Label>Fonte do Arquivo</Label>
             <Tabs value={sourceType} onValueChange={(v: string) => setSourceType(v as "file" | "link")}>
               <TabsList className="grid w-full grid-cols-2">

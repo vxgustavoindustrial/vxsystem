@@ -4,17 +4,18 @@ import { useSidebarStore } from "../../store/sidebarStore";
 import { useAuth } from "../../hooks/useAuth";
 import { SidebarGroup } from "./SidebarGroup";
 import { SidebarItem } from "./SidebarItem";
-import { LayoutDashboard, CreditCard, Upload, Cpu, Library, Glasses, Headphones, LogOut, Users, Milestone, FolderOpen } from "lucide-react";
+import { LayoutDashboard, CreditCard, Upload, Cpu, Library, Glasses, Headphones, LogOut, Users, Milestone, FolderOpen, KeyRound, FileSignature, HardDrive } from "lucide-react";
 import { supabase } from "../../services/supabase";
 import { useAuthStore } from "../../store/authStore";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../ui/sheet";
 import { ThemeToggle } from "../ui/ThemeToggle";
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { role, isVxAdmin, isVxProgramador, isVxFinanceiro, isProjetista } = useAuth();
+  const { role, isVxAdmin, isVxProgramador, isVxFinanceiro, isProjetista, isFinanceiro } = useAuth();
   const { profile } = useAuthStore();
   const navigate = useNavigate();
   const agency = role === "admin" || role === "member";
+  const opsAdmin = agency && (profile?.vx_role === "admin" || (role === "admin" && !profile?.vx_role));
   const roleLabel = agency ? (isVxProgramador ? "Programador" : isVxFinanceiro ? "Financeiro VX" : "Administrador") : "Cliente";
 
   const handleLogout = async () => {
@@ -33,6 +34,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       {agency ? <>
         <SidebarGroup label="Principal">
           <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/admin" onNavigate={onNavigate} />
+          {opsAdmin && <SidebarItem icon={KeyRound} label="Licenças" href="/admin/licenses" onNavigate={onNavigate} />}
+          {(opsAdmin || isVxFinanceiro) && <SidebarItem icon={FileSignature} label="Contratos" href="/admin/contracts" onNavigate={onNavigate} />}
+          {(opsAdmin || isVxProgramador) && <SidebarItem icon={HardDrive} label="Uploads no Drive" href="/admin/drive" onNavigate={onNavigate} />}
           {isVxAdmin && <SidebarItem icon={Users} label="Clientes" href="/admin/clients" onNavigate={onNavigate} />}
           {isVxAdmin && <SidebarItem icon={Users} label="Equipe" href="/admin/team" onNavigate={onNavigate} />}
         </SidebarGroup>
@@ -49,6 +53,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </> : <>
         <SidebarGroup label="Principal">
           <SidebarItem icon={LayoutDashboard} label="Dashboard" href="/client" onNavigate={onNavigate} />
+          {!isFinanceiro && <SidebarItem icon={KeyRound} label="Minhas Licenças" href="/client/licenses" onNavigate={onNavigate} />}
+          {!isProjetista && <SidebarItem icon={FileSignature} label="Meus Contratos" href="/client/contracts" onNavigate={onNavigate} />}
           <SidebarItem icon={Milestone} label="Jornada VX" href="/client/onboarding" onNavigate={onNavigate} />
         </SidebarGroup>
         <SidebarGroup label="Suporte">

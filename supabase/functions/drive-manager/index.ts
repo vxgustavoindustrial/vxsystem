@@ -236,13 +236,14 @@ async function ensureClientLibrary(token: string, clientName: string): Promise<{
 }
 
 // Move todos os .apk da pasta da biblioteca para a pasta de backup
-async function moveApksToBackup(token: string, libraryId: string, backupId: string): Promise<string[]> {
+async function moveApksToBackup(token: string, libraryId: string, backupId: string, keepId?: string): Promise<string[]> {
   const q = `'${libraryId}' in parents and name contains '.apk' and trashed = false`;
   const res = await driveFetch(token, `/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=100`);
   const data = await driveJson<{ files: { id: string; name: string }[] }>(res, "Listar APKs");
 
   const moved: string[] = [];
   for (const file of data.files || []) {
+    if (file.id === keepId) continue;
     const moveRes = await driveFetch(
       token,
       `/files/${file.id}?addParents=${backupId}&removeParents=${libraryId}&fields=id,name,parents`,
@@ -318,11 +319,67 @@ serve(async (req) => {
       .maybeSingle();
 
     const isVxUser = actor?.is_active === true &&
-      (actor.role === "admin" || actor.role === "member" || actor.vx_role === "admin" || actor.vx_role === "programador");
+      ["admin","member"].includes(actor.role) && (actor.vx_role === "admin" || actor.vx_role === "programador" || (actor.role === "admin" && actor.vx_role == null));
     if (!isVxUser) return json({ error: "Somente a equipe VX pode sincronizar entregas." }, 403);
 
     const body = await req.json().catch(() => null) as Record<string, unknown> | null;
     if (!body || typeof body.action !== "string") return json({ error: "Informe a ação." }, 400);
+
+    if (body.action === "sync-original") {
+      // Only active internal administrators and programmers can initiate transfers.
+      const allowed = actor?.is_active === true && ["admin","member"].includes(actor.role) &&
+        (actor.vx_role === "admin" || actor.vx_role === "programador" || (actor.role === "admin" && actor.vx_role == null));
+      if (!allowed) return json({error:"Acesso negado."},403);
+      const fileId = typeof body.fileId === "string" ? body.fileId : "";
+      if (!/^[0-9a-f-]{36}$/i.test(fileId)) return json({error:"Arquivo inválido."},400);
+      const {data:job,error:jobError}=await admin.from("vx_drive_jobs").select("*").eq("file_id",fileId).maybeSingle();
+      if (jobError || !job) return json({error:"Arquivo fora da fila."},404);
+      if (job.status==="synced") return json({success:true,driveFileId:job.drive_file_id});
+      if (job.status==="processing" && Date.now()-Date.parse(job.updated_at)<15*60*1000) return json({error:"Transferência em andamento."},409);
+      const {data:file}=await admin.from("vx_project_files").select("id,project_id,file_url,file_name,file_size,is_result").eq("id",fileId).maybeSingle();
+      if (!file || file.is_result!==false) return json({error:"Arquivo original não encontrado."},404);
+      const {data:project}=await admin.from("vx_projects").select("id,client_id").eq("id",file.project_id).maybeSingle();
+      const key=getR2ObjectKey(file.file_url);
+      if (!project || !key || !key.startsWith("vx-projects/"+project.client_id+"/"+project.id+"/")) return json({error:"Vínculo do arquivo inválido."},400);
+      const claimTime=new Date().toISOString();
+      const {data:claim,error:claimError}=await admin.from("vx_drive_jobs").update({status:"processing",attempts:job.attempts+1,last_error:null,updated_at:claimTime}).eq("file_id",fileId).eq("updated_at",job.updated_at).select("file_id").maybeSingle();
+      if (claimError || !claim) return json({error:"Fila alterada. Atualize e tente novamente."},409);
+      try {
+        const token=await getDriveAccessToken();
+        // Stable ID-based folder names avoid collisions between customers with identical names.
+        const root=await ensureFolder(token,"Uploads originais VX",GOOGLE_DRIVE_LIBRARY_FOLDER_ID);
+        const companyFolder=await ensureFolder(token,"Cliente "+project.client_id,root);
+        const projectFolder=await ensureFolder(token,"Projeto "+project.id,companyFolder);
+        const q="'"+projectFolder+"' in parents and trashed = false and appProperties has { key='vxFileId' and value='"+fileId+"' }";
+        const existing=await driveJson<{files:{id:string}[]}>(await driveFetch(token,"/files?q="+encodeURIComponent(q)+"&fields=files(id)&pageSize=10"),"Consultar upload existente");
+        let driveId=existing.files?.[0]?.id;
+        if (!driveId) {
+          const source=await fetch(await createR2SignedUrl("GET",key));
+          const size=Number(source.headers.get("content-length"));
+          if (!source.ok || !source.body || !Number.isSafeInteger(size) || size<=0 || size>100*1024*1024) {
+            await source.body?.cancel();
+            throw new Error("Arquivo indisponível ou acima do limite de 100 MB desta transferência.");
+          }
+          const init=await fetch(GOOGLE_DRIVE_UPLOAD_API+"/files?uploadType=resumable&fields=id",{
+            method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json","X-Upload-Content-Length":String(size),"X-Upload-Content-Type":"application/octet-stream"},
+            body:JSON.stringify({name:String(file.file_name||file.id).slice(0,200),parents:[projectFolder],appProperties:{vxFileId:fileId}})
+          });
+          const location=init.headers.get("location");
+          if(!init.ok||!location||new URL(location).origin!=="https://www.googleapis.com"){await source.body.cancel();throw new Error("Não foi possível iniciar upload no Drive.");}
+          const upload=await fetch(location,{method:"PUT",headers:{"Content-Type":"application/octet-stream","Content-Length":String(size)},body:source.body});
+          driveId=(await driveJson<{id:string}>(upload,"Transferência do original")).id;
+          if(!driveId)throw new Error("Drive não retornou ID.");
+        }
+        const saved=await admin.from("vx_drive_jobs").update({status:"synced",drive_file_id:driveId,last_error:null,updated_at:new Date().toISOString()}).eq("file_id",fileId).eq("updated_at",claimTime).select("file_id").maybeSingle();
+        if(saved.error||!saved.data)throw new Error("Não foi possível confirmar estado da fila.");
+        return json({success:true,driveFileId:driveId});
+      } catch(e) {
+        // Do not expose signed URLs, credentials or provider response bodies to the UI.
+        console.error("Falha de sincronização de original",fileId,e instanceof Error?e.name:"unknown");
+        await admin.from("vx_drive_jobs").update({status:"failed",last_error:"Transferência não concluída. Verifique configuração, tamanho do arquivo e permissões do Drive.",updated_at:new Date().toISOString()}).eq("file_id",fileId).eq("updated_at",claimTime);
+        return json({error:"Falha na transferência do arquivo original."},502);
+      }
+    }
 
     if (body.action === "ensure-library") {
       const clientId = typeof body.clientId === "string" ? body.clientId : "";
@@ -346,7 +403,7 @@ serve(async (req) => {
       }
 
       const objectKey = getR2ObjectKey(apkUrl);
-      if (!objectKey || !objectKey.endsWith(".apk")) return json({ error: "apkUrl inválido (esperado r2://...apk)." }, 400);
+      if (!objectKey || !objectKey.endsWith(".apk") || !objectKey.startsWith("vx-projects/"+clientId+"/"+projectId+"/")) return json({ error: "apkUrl inválido (esperado r2://...apk)." }, 400);
 
       const { data: project } = await admin
         .from("vx_projects")
@@ -359,14 +416,20 @@ serve(async (req) => {
       const { data: client } = await admin.from("clients").select("id, name").eq("id", clientId).maybeSingle();
       if (!client) return json({ error: "Cliente não encontrado." }, 404);
 
+      // Keep new managed APKs out of the shared distribution folder.
+      const {data:registered,error:registeredError}=await admin.from("vx_project_files").select("id").eq("project_id",projectId).eq("file_url",apkUrl).eq("is_result",true).maybeSingle();
+      if(registeredError || !registered) return json({error:"Entrega não cadastrada."},404);
+      const {data:release,error:releaseError}=await admin.from("vx_apk_releases").select("status").eq("file_id",registered.id).maybeSingle();
+      if(releaseError || release?.status!=="legacy") return json({error:"APKs gerenciados são distribuídos somente pelo portal autorizado."},403);
       const fileName = decodeURIComponent(objectKey.split("/").pop() || "entrega.apk");
 
       const token = await getDriveAccessToken();
       const { libraryId, backupId } = await ensureClientLibrary(token, client.name || "Cliente");
-      const moved = await moveApksToBackup(token, libraryId, backupId);
+
 
       const bytes = await downloadR2Object(objectKey);
       const uploaded = await uploadApkToLibrary(token, fileName, bytes, libraryId);
+      const moved = await moveApksToBackup(token, libraryId, backupId, uploaded.id);
 
       return json({
         success: true,

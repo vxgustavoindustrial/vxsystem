@@ -67,7 +67,7 @@ async function createR2SignedUrl(method: "GET" | "PUT", objectKey: string) {
     "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
     "X-Amz-Credential": `${R2_ACCESS_KEY_ID}/${credentialScope}`,
     "X-Amz-Date": amzDate,
-    "X-Amz-Expires": String(60 * 60 * 6),
+    "X-Amz-Expires": String(300),
     "X-Amz-SignedHeaders": "host",
   }
   const canonicalQuery = Object.entries(params)
@@ -152,7 +152,7 @@ serve(async (req) => {
 
     const { data: file } = await admin
       .from("vx_project_files")
-      .select("id, file_url, project_id, vx_projects ( client_id )")
+      .select("id, file_url, project_id, is_result, file_name, file_type, vx_projects ( client_id )")
       .in("file_url", candidates)
       .maybeSingle()
 
@@ -160,13 +160,22 @@ serve(async (req) => {
 
     const project = Array.isArray(file.vx_projects) ? file.vx_projects[0] : file.vx_projects
     const projectClientId = project?.client_id
-    const isVxUser = profile.role === "admin" || profile.vx_role === "programador" || profile.vx_role === "admin"
-    const isProjectClient = profile.role === "client" && profile.client_id === projectClientId && profile.client_role === "projetista"
-
-    if (!isVxUser && !isProjectClient) return json({ error: "Forbidden" }, 403)
+    // Trust the stored object reference and the project's tenant, never a caller-supplied alias.
+    if (getObjectKey(file.file_url) !== objectKey || !projectClientId ||
+        !objectKey.startsWith("vx-projects/"+projectClientId+"/"+file.project_id+"/")) {
+      return json({error:"Vínculo do arquivo inválido."},403)
+    }
+    const permission = await sessionClient.rpc("vx_can_download_project_file",{p_file:file.id})
+    if (permission.error) return json({error:"Não foi possível validar a autorização."},503)
+    if (permission.data !== true) return json({error:"Download não autorizado. Verifique a licença e publicação."},403)
 
     const downloadUrl = await createR2SignedUrl("GET", objectKey)
-
+    const isApk = file.is_result && (["apk","application/vnd.android.package-archive"].includes(String(file.file_type).toLowerCase()) ||
+      String(file.file_name).toLowerCase().endsWith(".apk") || objectKey.toLowerCase().endsWith(".apk"))
+    if (isApk) {
+      const event = await admin.from("vx_apk_download_events").insert({file_id:file.id,actor_id:user.id,client_id:projectClientId})
+      if (event.error) return json({error:"Não foi possível registrar a autorização de download."},503)
+    }
     return json({ downloadUrl })
   } catch (err) {
     return json({ error: err instanceof Error ? err.message : "Internal server error" }, 500)
